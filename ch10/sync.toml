@@ -1,0 +1,7 @@
+# Chapter pin — the engine revision this chapter describes (CHARTER §9.1.6).
+tool_repo = "https://github.com/yusiwen/stope"
+tool_commit = "0da9753"
+milestone = "M3"
+examples = []
+number_keys = ["hit_at_5.fused_ceiling", "ceiling_alpha", "hit_at_5.fused", "alpha.best", "hit_at_5.union", "union_lost", "hit_at_5.fused_holdout", "hit_at_5.bm25_holdout", "hit_at_5.dense_holdout", "holdout_rows"]
+# the gate-rewrite chapter

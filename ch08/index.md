@@ -1,0 +1,72 @@
+# 8. The vocabulary gap was bigger than we thought
+
+M1 and M2 spent two milestones making the lexical signal correct. This chapter is the measurement that
+decides how much of the remaining failure is a *vocabulary* problem — and it turned out to be most of it.
+
+## 8.1 What the gap looks like
+
+Chapter 3's diagnosis was that seventeen of thirty-two top hits were documentation pages answering the
+question in English. That is not a ranking defect, it is a *translation* defect: the question says
+"how does it decide whether to strip the authorization header on a redirect" and the function is called
+`should_strip_auth`. No amount of BM25 tuning bridges that, because BM25 matches strings.
+
+The remedy is a signal that compares meaning rather than spelling:
+
+| signal | hit@5 | MRR |
+|---|---:|---:|
+| BM25 (M2) | {{bench:M3#hit_at_5.bm25}} | {{bench:M3#mrr.bm25}} |
+| dense, cosine over chunk embeddings | {{bench:M3#hit_at_5.dense}} | {{bench:M3#mrr.dense}} |
+
+Thirty-one hit@5 points from one added signal, with the lexical layer untouched underneath. The
+thirteen misses of M2 became three: only `q16`, `q28`, `q29` survive.
+
+## 8.2 What gets embedded matters more than which model
+
+The model is `BAAI/bge-small-en-v1.5` — 33M parameters, 384 dimensions, chosen because it runs on a CPU
+without a GPU and downloads 130 MB once. A larger model would score better; it would also make this
+chapter about model shopping instead of about code search.
+
+The decision that mattered was not the model but the **text**:
+
+```
+{path} {symbol}
+{chunk body}
+```
+
+Path and symbol are prepended before embedding, and the reason is structural. A small model that sees
+only a function body has to infer that `Session.send` is about sending an HTTP request from the prose
+inside it. A model that sees `src/requests/sessions.py Session.send` starts from the answer. This is
+cheap (the header is a few tokens), it costs nothing at query time, and it explains why the dense signal
+does not collapse on identifier-shaped queries the way embeddings usually do: the identifier is *in*
+the embedded text.
+
+## 8.3 The bill
+
+| | BM25 only | with dense |
+|---|---:|---:|
+| cold index (1,734 chunks) | 84 ms | 45 s |
+| query latency p95 | {{bench:M3#p95_ms.bm25}} ms | {{bench:M3#p95_ms.dense}} ms |
+| dependencies | none | ONNX runtime + a bundled model |
+| works with no network ever? | yes | yes, once the weights are cached |
+
+Two orders of magnitude on the index and roughly thirty times on the query. That is the honest price of
+the semantic signal, and it is why the architecture keeps `--no-dense` as a first-class mode: a lexical
+index that builds in 84 ms is a different product from one that takes 45 s, and some users want the
+first one.
+
+## 8.4 Why brute force, and what it costs later
+
+There is no approximate index here. `search_dense` loads the whole vector matrix and does one matmul:
+1,734 × 384 floats is under 3 MB, and the sweep takes single-digit milliseconds. An ANN library would
+add a dependency, a build-time parameter and a new class of "why did it miss" bug in exchange for speed
+that this corpus cannot use.
+
+The rule for when that changes is not a feeling: **when the query cost of the exact sweep exceeds the
+p95 budget, or the matrix stops fitting in memory comfortably** — in practice somewhere around a few
+hundred thousand chunks. `vectors.search_vectors` is the only function that would change.
+
+## 8.5 The one thing to remember
+
+> If one signal is thirty points ahead of another, that is not a tuning opportunity, it is a finding.
+> Measure the signals separately before you build the machine that combines them — the combination's
+> ceiling is set by how much the weak one uniquely knows.

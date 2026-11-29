@@ -1,0 +1,7 @@
+# Chapter pin — the engine revision this chapter describes (CHARTER §9.1.6).
+tool_repo = "https://github.com/yusiwen/stope"
+tool_commit = "0da9753"
+milestone = "M3"
+examples = []
+number_keys = ["hit_at_5.bm25", "hit_at_5.dense", "mrr.bm25", "mrr.dense", "p95_ms.bm25", "p95_ms.dense"]
+# the dense-signal chapter
