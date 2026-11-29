@@ -54,6 +54,12 @@ the semantic signal, and it is why the architecture keeps `--no-dense` as a firs
 index that builds in 84 ms is a different product from one that takes 45 s, and some users want the
 first one.
 
+There is one more number that the benchmark does not show and the user feels: **loading the model costs
+about 285 ms**. In a benchmark that cost is amortised over hundreds of queries; in a shell one-shot it is
+the difference between 48 ms and 250 ms, every single time. The measurement was right and the experience
+was worse than the measurement — which is the ordinary way latency work goes wrong. The fix is not a
+faster model, it is a resident process that keeps the weights warm (the MCP server, chapter 16).
+
 ## 8.4 Why brute force, and what it costs later
 
 There is no approximate index here. `search_dense` loads the whole vector matrix and does one matmul:
