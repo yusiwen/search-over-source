@@ -8,7 +8,8 @@ Rules:
 
 * fenced code blocks are exempt (they are output samples, regenerated separately);
 * heading lines are exempt (section numbers such as `## 3.2` are not claims);
-* a placeholder span is exempt;
+* a placeholder span (`{{bench:…}}`, `{{delta:…}}`) is exempt, and so is a section reference such
+  as `§7.3`;
 * a line may opt out with `<!-- fixed-number: reason -->` — for constants like "50% of the corpus".
 
 Usage: python scripts/lint_numbers.py [--root .]
@@ -21,7 +22,8 @@ import sys
 from pathlib import Path
 
 DECIMAL = re.compile(r"(?<![\w.])\d+\.\d+(?![\w.])")
-PLACEHOLDER = re.compile(r"\{\{bench:[A-Za-z0-9_]+#[A-Za-z0-9_.]+\}\}")
+PLACEHOLDER = re.compile(r"\{\{(?:bench|delta):[^}]+\}\}")
+SECTION_REF = re.compile(r"§\s*\d+(?:\.\d+)*")
 ANNOTATION = re.compile(r"<!--\s*fixed-number:\s*.+?-->")
 FENCE = re.compile(r"^\s*```")
 
@@ -35,7 +37,7 @@ def lint_file(path: Path) -> list[str]:
             continue
         if in_fence or line.lstrip().startswith("#") or ANNOTATION.search(line):
             continue
-        stripped = PLACEHOLDER.sub("", line)
+        stripped = PLACEHOLDER.sub("", SECTION_REF.sub("", line))
         for match in DECIMAL.finditer(stripped):
             problems.append(f"{path}:{line_no}: bare decimal {match.group(0)!r} — use a {{bench:…}} placeholder")
     return problems

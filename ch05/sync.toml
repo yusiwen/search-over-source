@@ -1,0 +1,7 @@
+# Chapter pin — the engine revision this chapter describes (CHARTER §9.1.6).
+tool_repo = "https://github.com/yusiwen/stope"
+tool_commit = "b1b147b"
+milestone = "M2"
+examples = []          # populated when examples/chNN/ exists
+number_keys = []
+# no numbers: the chunk model chapter

@@ -1,0 +1,17 @@
+feat(book): chapters 5-7 against the M2 engine — AST chunking
+
+ch05 a chunk is not a unit of meaning: the two ways paragraph windows fail (merging across
+     boundaries, splitting one unit into competitors), and the chunk model that replaces them
+ch06 parsing is a contract with the file: tree-sitter, the Query-API-only rule from
+     ADR-0009, the awkward cases table (decorators, methods, nested defs, class headers,
+     class-level comments, degraded parses), and the boundary-integrity check that found
+     two real holes in this very chunker
+ch07 what a correctness layer buys: hit@5 0.406 -> 0.500 with no scoring change and 21%
+     fewer chunks, which five questions closed and why, and the trap of a metric whose
+     denominator moved (coverage.files means something different at M1 and M2)
+
+Mechanisms extended to keep up with the prose:
+- scripts/inject_output.py now renders {{delta:M2#k|M1#k}} — a difference between two
+  benchmarks is still a claim, so it is computed, not typed
+- scripts/lint_numbers.py exempts section references (§7.3) and understands delta spans
+- all seven chapters pin engine b1b147b and pass the lint

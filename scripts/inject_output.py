@@ -18,6 +18,7 @@ import sys
 from pathlib import Path
 
 PLACEHOLDER = re.compile(r"\{\{bench:([A-Za-z0-9_]+)#([A-Za-z0-9_.]+)\}\}")
+DELTA = re.compile(r"\{\{delta:([A-Za-z0-9_]+)#([A-Za-z0-9_.]+)\|([A-Za-z0-9_]+)#([A-Za-z0-9_.]+)\}\}")
 
 
 def load_benchmarks(directory: Path) -> dict[str, dict[str, float | int]]:
@@ -48,6 +49,20 @@ def render(text: str, benchmarks: dict[str, dict[str, float | int]], where: str)
             raise KeyError(f"{where}: milestone {milestone} has no metric {key!r}")
         return str(metrics[key])
 
+    def metric(milestone: str, key: str) -> float:
+        metrics = benchmarks.get(milestone)
+        if metrics is None or key not in metrics:
+            raise KeyError(f"{where}: no {milestone}#{key} in the benchmark set")
+        return float(metrics[key])
+
+    def delta_substitute(match: re.Match[str]) -> str:
+        """A difference between two benchmarks is still a claim — compute it, never type it."""
+        a_ms, a_key, b_ms, b_key = match.groups()
+        value = metric(a_ms, a_key) - metric(b_ms, b_key)
+        sign = "+" if value >= 0 else "−"
+        return f"{sign}{abs(value):.3f}".rstrip("0").rstrip(".")
+
+    text = DELTA.sub(delta_substitute, text)
     return PLACEHOLDER.sub(substitute, text)
 
 
