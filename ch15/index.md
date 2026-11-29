@@ -116,12 +116,12 @@ construction — at the price of never promoting anything from outside the first
 It is free — {{bench:M5#p95_ms.structural}} ms per query against {{bench:M5#p95_ms.fused}} ms for fusion —
 it is explainable, and it cannot bury what the first stage found.
 
-Everything moves the right way at once: hit@1 {{bench:M5#hit_at_1.structural}}, hit@5
-{{bench:M5#hit_at_5.structural}}, MRR {{bench:M5#mrr.structural}}, and the same on the holdout
-({{bench:M5#hit_at_5_holdout.structural}} over {{bench:M5#holdout_rows}} rows, MRR
-{{bench:M5#mrr_holdout.structural}}). That is worth pausing on, because it is unusual: reranking trades are
-normally a knife's edge, and the honest reading is that the five-feature model was simply missing a fact
-about code, not that the reranker is now excellent.
+Everything moves the right way at once: hit@5 {{bench:M5#hit_at_5.structural}} against fusion's
+{{bench:M5#hit_at_5.fused}}, MRR {{bench:M5#mrr.structural}} against {{bench:M5#mrr.fused}}, and the same on
+the holdout ({{bench:M5#hit_at_5_holdout.structural}} over {{bench:M5#holdout_rows}} rows, MRR
+{{bench:M5#mrr_holdout.structural}}). That is worth pausing on, because it is unusual: most reranking gains
+are a knife's edge. The honest reading is that the five-feature model was missing a fact about code — not
+that the reranker is now excellent.
 
 ## 15.6 The one thing to remember
 
