@@ -22,8 +22,8 @@ thirteen misses of M2 became three: only `q16`, `q28`, `q29` survive.
 
 ## 8.2 What gets embedded matters more than which model
 
-The model is `BAAI/bge-small-en-v1.5` — 33M parameters, 384 dimensions, chosen because it runs on a CPU
-without a GPU and downloads 130 MB once. A larger model would score better; it would also make this
+The model is `BAAI/bge-small-en-v1.5` — 33M parameters, 384 dimensions, 65 MB of ONNX weights, chosen
+because it runs on a CPU without a GPU. A larger model would score better; it would also make this
 chapter about model shopping instead of about code search.
 
 The decision that mattered was not the model but the **text**:
@@ -53,6 +53,14 @@ Two orders of magnitude on the index and roughly thirty times on the query. That
 the semantic signal, and it is why the architecture keeps `--no-dense` as a first-class mode: a lexical
 index that builds in 84 ms is a different product from one that takes 45 s, and some users want the
 first one.
+
+**Where those 65 MB land is part of the "offline" claim, and the default is wrong.** `fastembed` caches
+under `tempfile.gettempdir()/fastembed_cache`. On a normal Linux box that is `/tmp`, which is wiped at
+reboot; in a container, a CI runner, or a machine with a pruned scratch directory, it is wiped far more
+often than that. The tool keeps working — it just re-downloads the model every time the directory is
+cleaned, and nobody notices until the day they are on a plane. So the engine sets the path explicitly
+(`$XDG_CACHE_HOME/stope/models`, ~65 MB) and `tests/test_embed.py` asserts it is not `TMPDIR`. This is a
+one-line bug that only shows up in the situation it ruins.
 
 There is one more number that the benchmark does not show and the user feels: **loading the model costs
 about 285 ms**. In a benchmark that cost is amortised over hundreds of queries; in a shell one-shot it is
