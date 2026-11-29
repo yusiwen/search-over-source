@@ -1,7 +1,7 @@
 # Chapter pin — the engine revision this chapter describes (CHARTER §9.1.6).
 tool_repo = "https://github.com/yusiwen/stope"
-tool_commit = "208750a"
+tool_commit = "a9991df"
 milestone = "M5"
 examples = []
-number_keys = ["hit_at_5.fused", "mrr.fused", "hit_at_1.structural_nofloor", "hit_at_5.structural_nofloor", "mrr.structural_nofloor", "hit_at_1.structural", "hit_at_5.structural", "mrr.structural", "mrr_delta.structural", "hit_at_5_holdout.structural", "mrr_holdout.structural", "holdout_rows", "p95_ms.structural", "p95_ms.fused", "strength.chosen", "tune_hit_at_5.0_0", "tune_mrr.0_0", "tune_hit_at_5.1_0", "tune_mrr.1_0", "tune_hit_at_5.1_5", "tune_mrr.1_5", "tune_hit_at_5.2_0", "tune_mrr.2_0"]
+number_keys = ["hit_at_5.fused", "mrr.fused", "hit_at_1.structural", "hit_at_5.structural", "mrr.structural", "mrr_delta.structural", "hit_at_5_holdout.structural", "mrr_holdout.structural", "holdout_rows", "p95_ms.structural", "p95_ms.fused", "hit_at_1.structural_nofloor", "hit_at_5.structural_nofloor", "mrr.structural_nofloor", "strength.chosen", "tune_hit_at_5.0_0", "tune_mrr.0_0", "tune_hit_at_5.0_5", "tune_mrr.0_5", "tune_hit_at_5.1_0", "tune_mrr.1_0", "tune_hit_at_5.2_0", "tune_mrr.2_0", "tune_hit_at_5.3_0", "tune_mrr.3_0"]
 # the structural reranker chapter

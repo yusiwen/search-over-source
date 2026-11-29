@@ -22,8 +22,8 @@ same untouched holdout.
 | + structural (floor) | {{bench:M5#hit_at_5.structural}} | {{bench:M5#mrr.structural}} | {{bench:M5#p95_ms.structural}} ms |
 | + cross-encoder | {{bench:M5#hit_at_5.ce}} | {{bench:M5#mrr.ce}} | {{bench:M5#p95_ms.ce}} ms |
 
-The cross-encoder moves hit@5 by {{bench:M5#hit_at_5_delta.ce}} — five questions out of thirty-two — and costs
-{{bench:M5#p95_ms.ce}} ms per
+The cross-encoder moves hit@5 by {{bench:M5#hit_at_5_delta.ce}} — the largest regression in this milestone —
+and costs {{bench:M5#p95_ms.ce}} ms per
 query — for comparison, fusion costs {{bench:M5#p95_ms.fused}} ms and the structural reranker
 {{bench:M5#p95_ms.structural}} ms. Its misses are not a subtle reordering: chunks that *describe* the
 behaviour outrank the code that *is* the behaviour, which is precisely the confusion the dense signal was
