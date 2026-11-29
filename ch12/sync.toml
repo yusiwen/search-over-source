@@ -1,0 +1,7 @@
+# Chapter pin — the engine revision this chapter describes (CHARTER §9.1.6).
+tool_repo = "https://github.com/yusiwen/stope"
+tool_commit = "1fbc972"
+milestone = "M4"
+examples = []
+number_keys = ["edits"]
+# the equivalence chapter; counters come from the M4 run

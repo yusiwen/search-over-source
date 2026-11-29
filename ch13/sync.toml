@@ -1,0 +1,7 @@
+# Chapter pin — the engine revision this chapter describes (CHARTER §9.1.6).
+tool_repo = "https://github.com/yusiwen/stope"
+tool_commit = "1fbc972"
+milestone = "M4"
+examples = []
+number_keys = ["chunks_in_touched.chunk", "chunks_embedded.chunk", "chunks_embedded.file", "reembed_ratio.chunk", "reembed_ratio.file", "ratio_speedup", "mean_ms.chunk", "mean_ms.file", "p95_ms.chunk"]
+# the cost-of-a-keystroke chapter
