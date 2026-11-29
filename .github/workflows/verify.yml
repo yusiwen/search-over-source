@@ -1,0 +1,29 @@
+name: verify
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  no-bare-numbers:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # Chapter prose may only cite numbers through a {{bench:…}} placeholder.
+      # A number typed by hand is a number that is wrong within a month.
+      - name: lint numbers
+        run: python scripts/lint_numbers.py --root .
+      - name: chapter pins are well-formed
+        run: |
+          for f in ch*/sync.toml; do
+            python - "$f" <<'PY'
+          import sys, tomllib
+          data = tomllib.load(open(sys.argv[1], "rb"))
+          assert data["tool_commit"], sys.argv[1]
+          assert data["milestone"], sys.argv[1]
+          print(f"{sys.argv[1]}: ok ({data['milestone']} @ {data['tool_commit']})")
+          PY
+          done

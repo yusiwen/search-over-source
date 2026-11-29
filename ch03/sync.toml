@@ -1,0 +1,9 @@
+# Chapter pin — the engine revision this chapter describes (CHARTER §9.1.6).
+# `make verify` fails when the pinned commit no longer contains the files this chapter
+# talks about, or when a cited number disappears from the benchmark set.
+tool_repo = "https://github.com/yusiwen/stope"
+tool_commit = "3b27842"
+milestone = "M1"
+examples = []          # populated from M2 on, when examples/chNN/ exists
+number_keys = ["hit_at_5.bm25", "hit_at_5.rg"]
+# the failure-distribution chapter
