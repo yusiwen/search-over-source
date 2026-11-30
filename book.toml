@@ -1,0 +1,29 @@
+[book]
+title = "Search over Source"
+authors = ["Siwen Yu"]
+language = "en"
+description = "Building a code retrieval engine and measuring every decision: the lexical index, the chunker, fusion, reranking, the agent surface, and what each one costs."
+# The source the build reads is a staging tree (build/src), not this repository's root: chapter prose carries
+# {{bench:…}} placeholders and <!-- facts: … --> table markers, and mdBook understands neither. scripts/build_book.py
+# renders both into build/src, generates SUMMARY.md from the chapter headings, and then mdbook build reads it.
+# Keeping `src` here also keeps sync.toml, contract/ and scripts/ out of the published site.
+src = "build/src"
+
+[output.html]
+default-theme = "navy"
+preferred-dark-theme = "navy"
+# Chapter headings carry their own numbers ("# 26. An approximate index…"), so mdBook must not add a second one.
+no-section-label = true
+# Typographic substitution would rewrite `--` and `...` inside prose that quotes command lines.
+smart-punctuation = false
+# GitHub Pages, project site: the custom domain belongs to the user site, and every project site of that account
+# is served under it. site-url must equal the repository name exactly or the 404 page and its assets resolve
+# against the wrong prefix. Do not set `cname`: a CNAME file here would claim the apex domain.
+site-url = "/search-over-source/"
+
+[output.html.search]
+limit-results = 30
+expand = true
+
+[output.html.print]
+enable = true

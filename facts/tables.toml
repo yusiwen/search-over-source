@@ -1,0 +1,34 @@
+# Tables the book does not write by hand.
+#
+# A chapter places `<!-- facts: <name> -->` on its own line and the build substitutes the table below. The source
+# therefore contains no table at all — not even a generated one — which is stronger than the reference book's
+# "render into the source and verify it still matches": here there is nothing that *can* drift, because the source
+# has no rows to be stale.
+#
+# A cell is either literal text or `{metric}` resolved against the named milestone's benchmark file. A missing
+# metric is a build failure, not a blank cell.
+#
+# When NOT to add a table here: if the rows are prose (ch22's acceptance table explains each bar in a sentence,
+# ch28's ledger argues with its columns), it stays hand-written. Moving an argument into a data file does not make
+# it verifiable; it only moves it away from the reader.
+
+[[table]]
+name = "corpus-comparison"
+milestone = "M9"
+header = ["", "p95", "recall@10"]
+align = [":---", "---:", "---:"]
+rows = [
+  ["exact sweep", "{exact_p95_ms_corpus} ms", "`1.0` by definition"],
+  ["HNSW, `ef` = 64", "{ann_p95_ms_corpus} ms", "{recall_at_10_corpus}"],
+]
+
+[[table]]
+name = "ef-curve"
+milestone = "M9"
+header = ["`ef`", "recall@10", "p95"]
+align = [":---", "---:", "---:"]
+rows = [
+  ["32", "{recall_at_10_1m_ef32}", "{p95_ms_1m_ef32} ms"],
+  ["64", "{ann_recall_at_10_1m}", "{ann_p95_ms_1m} ms"],
+  ["128", "{recall_at_10_1m_ef128}", "{p95_ms_1m_ef128} ms"],
+]

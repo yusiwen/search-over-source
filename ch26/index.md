@@ -13,10 +13,7 @@ becomes *logarithmic* in `N` instead of linear, at the price of sometimes missin
 
 Everything interesting follows from that "sometimes". At 4,046 chunks the measured difference is:
 
-| | p95 | recall@10 |
-|---|---:|---:|
-| exact sweep | {{bench:M9#exact_p95_ms_corpus}} ms | `1.0` by definition |
-| HNSW, `ef` = 64 | {{bench:M9#ann_p95_ms_corpus}} ms | {{bench:M9#recall_at_10_corpus}} |
+<!-- facts: corpus-comparison -->
 
 **The approximate index is slower at this size.** That is not a bug and it is not embarrassing — it is the
 whole reason the default stayed exact through three milestones. A graph query pays a fixed overhead that a
@@ -25,11 +22,7 @@ shipping an ANN index as a default at this scale is shipping overhead and callin
 
 At a million vectors the ordering reverses, and it reverses by three orders of magnitude:
 
-| `ef` | recall@10 | p95 |
-|---|---:|---:|
-| 32 | {{bench:M9#recall_at_10_1m_ef32}} | {{bench:M9#p95_ms_1m_ef32}} ms |
-| 64 | {{bench:M9#ann_recall_at_10_1m}} | {{bench:M9#ann_p95_ms_1m}} ms |
-| 128 | {{bench:M9#recall_at_10_1m_ef128}} | {{bench:M9#p95_ms_1m_ef128}} ms |
+<!-- facts: ef-curve -->
 
 Against a {{bench:M9#ann_p95_ms_1m}} ms measurement and a 300 ms bar. The row that chapter 22 could only
 project as "somewhere between 350 and 550" is now a measurement two and a half orders of magnitude under it,

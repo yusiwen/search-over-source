@@ -1,0 +1,142 @@
+{
+  "schema": 1,
+  "milestone": "M7",
+  "date": "2026-11-30",
+  "tool": {
+    "version": "0.1.0",
+    "commit": "93fc5e9"
+  },
+  "corpus": {
+    "name": "requests+gin",
+    "commit": "requests@3c7baaa gin@eb4d4b5",
+    "files": 2
+  },
+  "host": {
+    "runner": "local-dgxspark",
+    "platform": "linux-aarch64",
+    "python": "3.13.18"
+  },
+  "metrics": {
+    "go_rows": 10,
+    "go_chunked_ratio": 1.0,
+    "go_boundary_ok": 1,
+    "hit_at_1.go_bm25": 0.5,
+    "hit_at_5.go_bm25": 1.0,
+    "mrr.go_bm25": 0.7333,
+    "hit_at_5.go_fused": 1.0,
+    "mrr.go_fused": 0.95,
+    "repos": 2,
+    "hit_at_5.requests_multirepo": 0.9062,
+    "mrr.requests_multirepo": 0.7626,
+    "hit_at_5.requests_unfiltered": 0.8438,
+    "scale_files": 10000,
+    "scale_chunks": 40000,
+    "scale_cold_s": 0.83,
+    "scale_ms_per_file": 0.08,
+    "scale_100k_projection_s": 8.3,
+    "incremental_ms": 217,
+    "scale_verify_ok": 1,
+    "embed_chunks_per_s": 355.4,
+    "scale_10k_dense_projection_s": 112.6,
+    "crash_safe": 1,
+    "query_chunks": 4046,
+    "p95_ms": 35.31,
+    "p95_ms_per_100k_chunks": 35.31,
+    "p95_1m_projection_ms": 353.1,
+    "secret_files_indexed": 0,
+    "schema_version": 5,
+    "slo_green": 9,
+    "slo_red": 2
+  },
+  "gate": {
+    "assertion": "every §4 acceptance row is measured on this machine: the structural rows (second language, multi-repo, 10k-file lexical index, crash safety, incrementality, interfaces, privacy, stability) are green, and rows the design cannot meet here are recorded as red with the number that shows why",
+    "threshold": "structural rows green; at most 2 red, each measured",
+    "pass": true
+  },
+  "limitations": {
+    "chunking": "paragraph windows (M1 baseline); tree-sitter function ranges arrive at M2",
+    "ranking": "BM25 only; no dense signal, no reranker, no query rewriting",
+    "cjk": "FTS5 unicode61 treats a CJK run as one token: no substring or word-level match",
+    "incremental": "per-file granularity: one edited line re-chunks the whole file",
+    "corpus": "single repository; multi-repo and cross-repo retrieval are M7",
+    "model_cache": "weights live in $XDG_CACHE_HOME/stope/models (~65 MB); fastembed's own default is TMPDIR, which is why the path is set explicitly",
+    "cli_cold_start": "each one-shot CLI invocation pays the embedding model load (~285 ms); the query p95 here is the in-process pipeline, not what a shell user feels",
+    "rg_baseline": "ripgrep is unranked and traverses in parallel, so its file order (and any rank derived from it) is not deterministic; found_rate is the stable number to quote"
+  },
+  "index_schema_version": 5,
+  "supersedes": null,
+  "extras": {
+    "slo": {
+      "second_language": {
+        "bar": "Go parses, chunks with boundary integrity, and retrieval is measurable on the same instrument",
+        "value": "coverage 1.00, chunked 119/119, hit@5 1.0000 (bm25)",
+        "ok": true
+      },
+      "multi_repo": {
+        "bar": "two repositories in one index; a hit names its repo; --repo filters; Python quality unchanged",
+        "value": "2 repo(s); requests hit@5 0.9062 filtered, 0.8438 unfiltered; filter isolates True",
+        "ok": true
+      },
+      "scale_10k_lexical": {
+        "bar": "10k files cold index < 60 s (lexical path)",
+        "value": "10000 files, 40000 chunks in 0.83 s",
+        "ok": true
+      },
+      "scale_10k_dense": {
+        "bar": "10k files cold index < 60 s (with embeddings, which is what a user gets by default)",
+        "value": "355.4 chunks/s embedded -> 112.6 s for 40000 chunks",
+        "ok": false
+      },
+      "scale_100k_projection": {
+        "bar": "100k files < 15 min (lexical, projected from the measured per-file rate)",
+        "value": "8.3 s projected",
+        "ok": true
+      },
+      "crash_safety": {
+        "bar": "killing the indexer mid-run never leaves a half-built index",
+        "value": "verify ok after SIGKILL: True",
+        "ok": true
+      },
+      "query_latency_1m": {
+        "bar": "p95 < 300 ms at 1M chunks (local SSD)",
+        "value": "35.31 ms at 4046 chunks -> 353.1 ms projected at 1M",
+        "ok": false
+      },
+      "incremental": {
+        "bar": "one edited file -> < 3 s",
+        "value": "217 ms (lexical, 10k-file corpus)",
+        "ok": true
+      },
+      "interfaces": {
+        "bar": "CLI + MCP + library; --explain shows why a hit ranked where it did",
+        "value": "cli yes, mcp tools ['find', 'stat', 'verify', 'index'], library importable True",
+        "ok": true
+      },
+      "privacy": {
+        "bar": "fully offline; secret-shaped files excluded by default",
+        "value": "0 secret-shaped file(s) in the index",
+        "ok": true
+      },
+      "stability": {
+        "bar": "versioned JSON output; documented exit codes",
+        "value": "schema_version 5 in every payload; exit codes 0/1/2",
+        "ok": true
+      }
+    },
+    "green": [
+      "second_language",
+      "multi_repo",
+      "scale_10k_lexical",
+      "scale_100k_projection",
+      "crash_safety",
+      "incremental",
+      "interfaces",
+      "privacy",
+      "stability"
+    ],
+    "red": [
+      "scale_10k_dense",
+      "query_latency_1m"
+    ]
+  }
+}

@@ -1,0 +1,93 @@
+{
+  "schema": 1,
+  "milestone": "M8",
+  "date": "2026-11-30",
+  "tool": {
+    "version": "0.1.0",
+    "commit": "53c4697"
+  },
+  "corpus": {
+    "name": "requests",
+    "commit": "3c7baaa",
+    "files": 94
+  },
+  "host": {
+    "runner": "local-dgxspark",
+    "platform": "linux-aarch64",
+    "python": "3.13.18"
+  },
+  "metrics": {
+    "files": 94,
+    "chunks": 1734,
+    "index_lexical_ms": 120.7,
+    "first_result_ms": 0.38,
+    "cold_cli_ms": 156.4,
+    "fused_empty_ms": 0.34,
+    "embed_steps": 3,
+    "dense_coverage_after": 1.0,
+    "fused_query_ms": 21.23,
+    "dense_verify_ok": 1,
+    "embed_ms": 25733.0,
+    "embed_s": 25.7,
+    "embed_chunks_per_s": 37.5,
+    "doctor_rows": 4,
+    "doctor_verdict": "ok",
+    "doctor_latency_ms": "p95 24.42 ms here -> 244.2 ms projected",
+    "m8_green": 5,
+    "m8_red": 0
+  },
+  "gate": {
+    "assertion": "the first ten minutes work end to end: the index answers before its vectors are finished, the embedding pass resumes, and doctor reports this machine",
+    "threshold": "every M8 row green (two clocks, first result, resumable, dense after embed, doctor)",
+    "pass": true
+  },
+  "limitations": {
+    "chunking": "paragraph windows (M1 baseline); tree-sitter function ranges arrive at M2",
+    "ranking": "BM25 only; no dense signal, no reranker, no query rewriting",
+    "cjk": "FTS5 unicode61 treats a CJK run as one token: no substring or word-level match",
+    "incremental": "per-file granularity: one edited line re-chunks the whole file",
+    "corpus": "single repository; multi-repo and cross-repo retrieval are M7",
+    "model_cache": "weights live in $XDG_CACHE_HOME/stope/models (~65 MB); fastembed's own default is TMPDIR, which is why the path is set explicitly",
+    "cli_cold_start": "each one-shot CLI invocation pays the embedding model load (~285 ms); the query p95 here is the in-process pipeline, not what a shell user feels",
+    "rg_baseline": "ripgrep is unranked and traverses in parallel, so its file order (and any rank derived from it) is not deterministic; found_rate is the stable number to quote"
+  },
+  "index_schema_version": 5,
+  "supersedes": null,
+  "extras": {
+    "rows": {
+      "two_clocks": {
+        "bar": "the index answers before its vectors are finished",
+        "value": "1734 chunks in 120.7 ms; integrity ok True, dense 0/1734",
+        "ok": true
+      },
+      "first_result": {
+        "bar": "a stranger's first result in under ten minutes (600,000 ms)",
+        "value": "0.38 ms in-process, 156.4 ms through a cold CLI, right after indexing",
+        "ok": true
+      },
+      "resumable": {
+        "bar": "interrupting the embedding pass loses at most one batch, and the next call continues",
+        "value": "3 bounded step(s) -> 44% coverage, then finish -> 100%",
+        "ok": true
+      },
+      "dense_after_embed": {
+        "bar": "once embedded, fused + structural answers in the same order of magnitude as lexical",
+        "value": "21.23 ms fused (vs 0.38 ms lexical)",
+        "ok": true
+      },
+      "doctor": {
+        "bar": "doctor reports every row it can measure locally, and flags noise near a bar",
+        "value": "4 rows (integrity, dense_coverage, query_latency_1m, embedding_rate), verdict ok",
+        "ok": true
+      }
+    },
+    "green": [
+      "two_clocks",
+      "first_result",
+      "resumable",
+      "dense_after_embed",
+      "doctor"
+    ],
+    "red": []
+  }
+}

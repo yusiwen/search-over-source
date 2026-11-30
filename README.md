@@ -13,47 +13,76 @@ corpus you can clone.
 
 ## Status
 
-The engine is at **M1** (BM25 retrieval, 32-query symbol-level golden set, 44 ms index over 94 files).
-The chapters under `ch02`–`ch04` are first drafts and carry the measurements from that milestone. The
-remaining chapters are written against the milestone that produces their numbers — this repository
-contains no chapter whose claims the engine cannot yet support.
+**Nine milestones closed, twenty-eight chapters written.** Each part of the book is three chapters, one gate
+and one benchmark; a chapter may not describe an engine state that does not exist.
 
-| Milestone | Engine state | Chapters |
-|---|---|---|
-| M0 | skeleton, instruments stubbed | ch01 |
-| **M1** | **scan + chunk + SQLite + BM25, golden set, coverage, incremental equivalence** | **ch02–ch04** |
-| M2 | tree-sitter chunking, coverage ≥ 95% | ch05–ch07 |
-| M3 | dense retrieval + fusion | ch08–ch10 |
-| M4 | chunk-level incremental + equivalence proof | ch11–ch13 |
-| M5 | context expansion, rerank decision | ch14–ch15 |
-| M6 | MCP server, agent workflow | ch16–ch18 |
-| M7 | second language, multi-repo, SLO | ch19–ch21 |
-| M8 | v1.0 | ch22–ch24 |
+| Milestone | Engine state | Chapters | Part |
+|---|---|---|---|
+| M1 | scan + chunk + SQLite + BM25, golden set, coverage, incremental equivalence | ch02–ch04 | I |
+| M2 | tree-sitter chunking on the Query API, coverage ≥ 95% | ch05–ch07 | II |
+| M3 | dense retrieval + hybrid fusion, and the gate it forced me to rewrite | ch08–ch10 | III |
+| M4 | chunk-level incremental reuse + the equivalence proof | ch11–ch13 | IV |
+| M5 | structural reranking, one parameter and a floor | ch14–ch16 | V |
+| M6 | MCP server, the resident process, the friction test | ch17–ch19 | VI |
+| M7 | a second language, multi-repo, the SLO table | ch20–ch22 | VII |
+| M8 | installable, lazy dense indexing, `doctor` | ch23–ch25 | VIII |
+| M9 | approximate retrieval, with its recall measured | ch26–ch28 | IX |
+
+ch01 is the scope statement rather than a milestone chapter, and opens Part I.
+
+What is still owed is written down rather than implied: four open gaps — dense indexing throughput, the size of
+the Go golden set, performance figures from a single machine, and multi-repository behaviour verified on only two
+repositories.
+
+## Building the book
+
+The source beside `book.toml` is the *input* to a build, not a directory mdBook can read directly: chapters carry
+`{{bench:Mx#metric}}` placeholders and `<!-- facts: name -->` table markers, and mdBook understands neither.
+`scripts/build_book.py` renders both into `build/src`, generates `SUMMARY.md` from the chapter headings, and
+copies chapter markdown — and nothing else — so `sync.toml`, `contract/` and `scripts/` never reach the site.
+
+```bash
+bash scripts/verify_book.sh          # the gate: lint, facts, build, page count, offline assets, links, print
+bash scripts/mdbook.sh serve --open  # live preview at http://localhost:3000
+```
+
+mdBook is pinned in `.mdbook-version` and fetched by `scripts/mdbook.sh`; `book/` and `build/` are untracked. CI
+runs the same `verify_book.sh` before it publishes, so "green locally" and "green in CI" are one gate rather than
+two that can drift apart.
+
+The site publishes to GitHub Pages at <https://yusiwen.cn/search-over-source/>. `site-url` in `book.toml` must
+equal the repository name, or the 404 page and its assets resolve against the wrong prefix.
+
+### Numbers cannot be typed
+
+Chapter prose may not carry a decimal literal. A number is either a `{{bench:…}}` placeholder resolved from
+`facts/benchmarks/*.json`, or it lives inside a table generated from `facts/tables.toml`. Tables whose rows are
+arguments rather than data — the acceptance table in ch22, the ledger in ch28 — stay hand-written: their numbers
+are placeholders too, and moving the reasoning into a data file would only move it away from the reader.
+
+`facts/benchmarks/` is a vendored copy of the umbrella repository's evidence, because CI cannot read a private
+repository. `scripts/verify_book.sh` diffs the copy against the source whenever the source is checked out beside
+this one, so a stale copy fails the gate instead of publishing numbers the project no longer stands behind.
 
 ## How a chapter is built
 
-Every chapter has the same six parts, in this order:
+Every chapter has the same shape, in this order:
 
 1. the failure scenario, with real output
 2. the naive implementation (20–60 lines, runs)
 3. the data on which it breaks
-4. why it breaks (one diagram)
+4. why it breaks (one diagram or one table)
 5. the better implementation, as a diff
 6. the acceptance test, and the one thing to remember
-
-Numbers are never typed into prose. They appear as `{{bench:M1#hit_at_5.bm25}}` and are injected from
-the engine's benchmark output at build time, so a paragraph cannot drift away from the data it cites.
-`scripts/lint_numbers.py` fails the build when a decimal appears outside a code fence without a
-placeholder.
 
 ## Reading the code
 
 Each chapter directory carries a `sync.toml` pinning the engine commit it describes:
 
 ```toml
-tool_commit = "3b27842"
-milestone = "M1"
-number_keys = ["hit_at_5.bm25", "hit_at_5.rg", "mrr.bm25", "p95_ms"]
+tool_commit = "3e4b9cd"
+milestone = "M9"
+number_keys = ["ann_p95_ms_1m", "ann_recall_at_10_1m"]
 ```
 
 Check that commit out of `stope` and the chapter's claims are reproducible, including the numbers.

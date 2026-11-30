@@ -1,0 +1,124 @@
+{
+  "schema": 1,
+  "milestone": "M9",
+  "date": "2026-11-30",
+  "tool": {
+    "version": "0.1.0",
+    "commit": "3e4b9cd"
+  },
+  "corpus": {
+    "name": "requests+gin",
+    "commit": "requests@3c7baaa gin@eb4d4b5",
+    "files": 4046
+  },
+  "host": {
+    "runner": "local-dgxspark",
+    "platform": "linux-aarch64",
+    "python": "3.13.18"
+  },
+  "metrics": {
+    "ann_vectors": 1000000,
+    "ann_build_s": 39.62,
+    "ann_ef": "ef_64",
+    "ann_recall_at_10_1m": 1.0,
+    "ann_p95_ms_1m": 0.41,
+    "ann_p50_ms_1m": 0.28,
+    "exact_p95_ms_corpus": 0.163,
+    "ann_p95_ms_corpus": 0.209,
+    "recall_at_10_corpus": 0.9937,
+    "hit_at_5_exact": 0.8438,
+    "hit_at_5_ann": 0.8438,
+    "mrr_exact": 0.7013,
+    "mrr_ann": 0.7013,
+    "recall_at_10_1m_ef32": 0.974,
+    "p95_ms_1m_ef32": 0.34,
+    "recall_at_10_1m_ef64": 1.0,
+    "p95_ms_1m_ef64": 0.41,
+    "recall_at_10_1m_ef128": 1.0,
+    "p95_ms_1m_ef128": 0.53,
+    "m9_green": 4,
+    "m9_red": 0
+  },
+  "gate": {
+    "assertion": "the approximate index earns its recall loss: at 1M vectors p95 is measured under 300 ms, recall@10 against the exact sweep is at least 0.98, and the golden set does not fall",
+    "threshold": "1M p95 < 300 ms measured, recall@10 >= 0.98 at 1M and on the corpus, golden hit@5/MRR do not fall",
+    "pass": true
+  },
+  "limitations": {
+    "chunking": "paragraph windows (M1 baseline); tree-sitter function ranges arrive at M2",
+    "ranking": "BM25 only; no dense signal, no reranker, no query rewriting",
+    "cjk": "FTS5 unicode61 treats a CJK run as one token: no substring or word-level match",
+    "incremental": "per-file granularity: one edited line re-chunks the whole file",
+    "corpus": "single repository; multi-repo and cross-repo retrieval are M7",
+    "model_cache": "weights live in $XDG_CACHE_HOME/stope/models (~65 MB); fastembed's own default is TMPDIR, which is why the path is set explicitly",
+    "cli_cold_start": "each one-shot CLI invocation pays the embedding model load (~285 ms); the query p95 here is the in-process pipeline, not what a shell user feels",
+    "rg_baseline": "ripgrep is unranked and traverses in parallel, so its file order (and any rank derived from it) is not deterministic; found_rate is the stable number to quote"
+  },
+  "index_schema_version": 5,
+  "supersedes": null,
+  "extras": {
+    "rows": {
+      "ann_latency_1m": {
+        "bar": "measured p95 < 300 ms at 1M vectors",
+        "value": "0.41 ms at 1,000,000 vectors (ef_64), build 39.62 s",
+        "ok": true
+      },
+      "ann_recall_1m": {
+        "bar": "recall@10 >= 0.98 against the exact sweep",
+        "value": "1.0000 at ef_64; the curve is in the benchmark extras",
+        "ok": true
+      },
+      "ann_recall_corpus": {
+        "bar": "recall@10 >= 0.98 on the real corpus with the default ef",
+        "value": "0.9937 at ef=64 (p95 0.209 ms vs exact 0.163 ms)",
+        "ok": true
+      },
+      "golden_unchanged": {
+        "bar": "hit@5 and MRR do not fall when the ANN serves the dense signal",
+        "value": "hit@5 0.8438 -> 0.8438, MRR 0.7013 -> 0.7013",
+        "ok": true
+      }
+    },
+    "green": [
+      "ann_latency_1m",
+      "ann_recall_1m",
+      "ann_recall_corpus",
+      "golden_unchanged"
+    ],
+    "red": [],
+    "scale": {
+      "count": 1000000,
+      "dim": 384,
+      "build_s": 39.62,
+      "m": 16,
+      "by_ef": {
+        "ef_32": {
+          "recall_at_10": 0.974,
+          "p50_ms": 0.24,
+          "p95_ms": 0.34
+        },
+        "ef_64": {
+          "recall_at_10": 1.0,
+          "p50_ms": 0.28,
+          "p95_ms": 0.41
+        },
+        "ef_128": {
+          "recall_at_10": 1.0,
+          "p50_ms": 0.35,
+          "p95_ms": 0.53
+        }
+      }
+    },
+    "corpus_recall": {
+      "queries": 32,
+      "k": 10,
+      "ef": 64,
+      "recall": 0.9937,
+      "ann_p50_ms": 0.171,
+      "ann_p95_ms": 0.209,
+      "exact_p50_ms": 0.141,
+      "exact_p95_ms": 0.163,
+      "vectors": 4046
+    }
+  }
+}

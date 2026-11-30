@@ -1,0 +1,1169 @@
+{
+  "schema": 1,
+  "milestone": "M3",
+  "date": "2026-11-29",
+  "tool": {
+    "version": "0.1.0",
+    "commit": "b2f984f"
+  },
+  "corpus": {
+    "name": "requests",
+    "commit": "3c7baaa",
+    "files": 94
+  },
+  "host": {
+    "runner": "local-dgxspark",
+    "platform": "linux-aarch64",
+    "python": "3.13.18"
+  },
+  "metrics": {
+    "hit_at_1.bm25": 0.1875,
+    "hit_at_5.bm25": 0.5,
+    "mrr.bm25": 0.2992,
+    "rows": 32,
+    "chunks": 1734,
+    "chunks_function": 710,
+    "chunks_class": 86,
+    "chunks_module": 938,
+    "coverage.files": 1.0,
+    "boundary_ok": 1,
+    "p95_ms.bm25": 1.09,
+    "p50_ms.bm25": 0.79,
+    "embed_model": "BAAI/bge-small-en-v1.5",
+    "hit_at_1.dense": 0.5,
+    "hit_at_5.dense": 0.8125,
+    "mrr.dense": 0.6295,
+    "hit_at_1.fused": 0.375,
+    "hit_at_5.fused": 0.8438,
+    "mrr.fused": 0.5307,
+    "alpha.best": 0.6,
+    "hit_at_5.fused_holdout": 0.8571,
+    "holdout_rows": 7,
+    "p95_ms.dense": 35.69,
+    "p95_ms.fused": 48.01,
+    "hit_at_5.bm25_holdout": 0.4286,
+    "hit_at_5.dense_holdout": 0.8571,
+    "hit_at_5.fused_ceiling": 0.8438,
+    "ceiling_alpha": 0.6,
+    "ceiling_plateau": 1,
+    "hit_at_5.union": 28,
+    "union_lost": 2,
+    "union_ratio": 0.9643,
+    "hit_at_5.rg": 0.0,
+    "mrr.rg": 0.0555,
+    "found_rate.rg": 1.0,
+    "mean_files_listed.rg": 65.5
+  },
+  "gate": {
+    "assertion": "the semantic signal closes the vocabulary gap (dense beats BM25 by >=10 hit@5 points), and fusion regresses neither signal on the full set nor on the untouched holdout; the dense weight is chosen on a tune split, and the union loss is reported as a diagnostic rather than gated",
+    "threshold": "dense-bm25>=0.10 and fused>=max(single) and fused_holdout>=max(single_holdout)",
+    "pass": true
+  },
+  "limitations": {
+    "chunking": "paragraph windows (M1 baseline); tree-sitter function ranges arrive at M2",
+    "ranking": "BM25 only; no dense signal, no reranker, no query rewriting",
+    "cjk": "FTS5 unicode61 treats a CJK run as one token: no substring or word-level match",
+    "incremental": "per-file granularity: one edited line re-chunks the whole file",
+    "corpus": "single repository; multi-repo and cross-repo retrieval are M7",
+    "rg_baseline": "ripgrep is unranked and traverses in parallel, so its file order (and any rank derived from it) is not deterministic; found_rate is the stable number to quote"
+  },
+  "index_schema_version": 3,
+  "supersedes": null,
+  "extras": {
+    "coverage": {
+      "root": "/home/yusiwen/.cache/stope/corpora/requests",
+      "languages": {
+        "markdown": {
+          "files": 5,
+          "chunked": 5,
+          "chunks": 239,
+          "ratio": 1.0
+        },
+        "python": {
+          "files": 36,
+          "chunked": 36,
+          "chunks": 928,
+          "ratio": 1.0
+        },
+        "restructuredtext": {
+          "files": 16,
+          "chunked": 16,
+          "chunks": 407,
+          "ratio": 1.0
+        },
+        "text": {
+          "files": 34,
+          "chunked": 34,
+          "chunks": 145,
+          "ratio": 1.0
+        },
+        "toml": {
+          "files": 1,
+          "chunked": 1,
+          "chunks": 10,
+          "ratio": 1.0
+        },
+        "yaml": {
+          "files": 2,
+          "chunked": 2,
+          "chunks": 5,
+          "ratio": 1.0
+        }
+      },
+      "files_scanned": 94,
+      "files_chunked": 94,
+      "chunked_ratio": 1.0,
+      "parse_status": {
+        "fallback": 58,
+        "parsed": 36
+      },
+      "files_in_parsed_languages": 36,
+      "coverage.files": 1.0,
+      "skipped": {
+        "binary": 5,
+        "empty": 2,
+        "secret": 7,
+        "too_large": 1
+      }
+    },
+    "boundaries": {
+      "files_checked": 36,
+      "overlaps": [],
+      "holes": [],
+      "overlap_count": 0,
+      "hole_count": 0,
+      "ok": true
+    },
+    "weight_curve": [
+      {
+        "alpha": 0.0,
+        "hit_at_5": 0.52,
+        "hit_at_1": 0.2,
+        "mrr": 0.3113
+      },
+      {
+        "alpha": 0.2,
+        "hit_at_5": 0.56,
+        "hit_at_1": 0.32,
+        "mrr": 0.4133
+      },
+      {
+        "alpha": 0.3,
+        "hit_at_5": 0.6,
+        "hit_at_1": 0.32,
+        "mrr": 0.4367
+      },
+      {
+        "alpha": 0.4,
+        "hit_at_5": 0.64,
+        "hit_at_1": 0.36,
+        "mrr": 0.4647
+      },
+      {
+        "alpha": 0.5,
+        "hit_at_5": 0.76,
+        "hit_at_1": 0.4,
+        "mrr": 0.5133
+      },
+      {
+        "alpha": 0.6,
+        "hit_at_5": 0.84,
+        "hit_at_1": 0.4,
+        "mrr": 0.536
+      },
+      {
+        "alpha": 0.7,
+        "hit_at_5": 0.84,
+        "hit_at_1": 0.56,
+        "mrr": 0.6307
+      },
+      {
+        "alpha": 0.8,
+        "hit_at_5": 0.84,
+        "hit_at_1": 0.6,
+        "mrr": 0.662
+      },
+      {
+        "alpha": 1.0,
+        "hit_at_5": 0.8,
+        "hit_at_1": 0.48,
+        "mrr": 0.596
+      }
+    ],
+    "weight_curve_full": [
+      {
+        "alpha": 0.0,
+        "hit_at_5": 0.5,
+        "hit_at_1": 0.1875,
+        "mrr": 0.2992
+      },
+      {
+        "alpha": 0.2,
+        "hit_at_5": 0.5625,
+        "hit_at_1": 0.2812,
+        "mrr": 0.4138
+      },
+      {
+        "alpha": 0.3,
+        "hit_at_5": 0.625,
+        "hit_at_1": 0.3125,
+        "mrr": 0.4598
+      },
+      {
+        "alpha": 0.4,
+        "hit_at_5": 0.6562,
+        "hit_at_1": 0.3438,
+        "mrr": 0.4934
+      },
+      {
+        "alpha": 0.5,
+        "hit_at_5": 0.7812,
+        "hit_at_1": 0.375,
+        "mrr": 0.5219
+      },
+      {
+        "alpha": 0.6,
+        "hit_at_5": 0.8438,
+        "hit_at_1": 0.375,
+        "mrr": 0.5307
+      },
+      {
+        "alpha": 0.7,
+        "hit_at_5": 0.8125,
+        "hit_at_1": 0.5312,
+        "mrr": 0.6208
+      },
+      {
+        "alpha": 0.8,
+        "hit_at_5": 0.8125,
+        "hit_at_1": 0.5625,
+        "mrr": 0.6461
+      },
+      {
+        "alpha": 1.0,
+        "hit_at_5": 0.8125,
+        "hit_at_1": 0.5,
+        "mrr": 0.6295
+      }
+    ],
+    "union": {
+      "alpha": 0.6,
+      "rows": 32,
+      "hit_at_5.bm25": 16,
+      "hit_at_5.dense": 26,
+      "hit_at_5.fused": 27,
+      "hit_at_5.union": 28,
+      "lost": [
+        "q21",
+        "q27"
+      ],
+      "gained": [
+        "q05"
+      ],
+      "unreachable": [
+        "q05",
+        "q23",
+        "q28",
+        "q29"
+      ],
+      "union_ratio": 0.9643
+    },
+    "golden_detail": {
+      "bm25": [
+        {
+          "id": "q01",
+          "kind": "procedural",
+          "query": "where does a session actually send a prepared request",
+          "expected": "src/requests/sessions.py:752-760",
+          "rank": null,
+          "top1": "docs/user/advanced.rst:119-128"
+        },
+        {
+          "id": "q02",
+          "kind": "factual",
+          "query": "how are session settings merged with per-request settings",
+          "expected": "src/requests/sessions.py:76-84",
+          "rank": 6,
+          "top1": "src/requests/sessions.py:511-542"
+        },
+        {
+          "id": "q03",
+          "kind": "factual",
+          "query": "how are hooks merged between the session and the request",
+          "expected": "src/requests/sessions.py:108-116",
+          "rank": 5,
+          "top1": "src/requests/sessions.py:76-105"
+        },
+        {
+          "id": "q04",
+          "kind": "factual",
+          "query": "how does requests decide whether to strip the authorization header on a redirect",
+          "expected": "src/requests/sessions.py:154-162",
+          "rank": 1,
+          "top1": "src/requests/sessions.py:154-178"
+        },
+        {
+          "id": "q05",
+          "kind": "procedural",
+          "query": "how are redirects followed",
+          "expected": "src/requests/sessions.py:186-194",
+          "rank": null,
+          "top1": "src/requests/sessions.py:814-829"
+        },
+        {
+          "id": "q06",
+          "kind": "factual",
+          "query": "how is the proxy configuration rebuilt for a redirected request",
+          "expected": "src/requests/sessions.py:334-342",
+          "rank": 1,
+          "top1": "src/requests/sessions.py:334-363"
+        },
+        {
+          "id": "q07",
+          "kind": "procedural",
+          "query": "how does the session turn a request into a prepared request",
+          "expected": "src/requests/sessions.py:511-519",
+          "rank": null,
+          "top1": "src/requests/sessions.py:370-392"
+        },
+        {
+          "id": "q08",
+          "kind": "factual",
+          "query": "how do environment variables affect request settings",
+          "expected": "src/requests/sessions.py:831-839",
+          "rank": 8,
+          "top1": "docs/user/advanced.rst:188-194"
+        },
+        {
+          "id": "q09",
+          "kind": "procedural",
+          "query": "how do i mount a custom adapter for a url prefix",
+          "expected": "src/requests/sessions.py:888-896",
+          "rank": 3,
+          "top1": "docs/user/advanced.rst:987-994"
+        },
+        {
+          "id": "q10",
+          "kind": "factual",
+          "query": "how is the connection pool manager initialized in the http adapter",
+          "expected": "src/requests/adapters.py:239-247",
+          "rank": 4,
+          "top1": "src/requests/adapters.py:483-510"
+        },
+        {
+          "id": "q11",
+          "kind": "factual",
+          "query": "how is an ssl certificate verified",
+          "expected": "src/requests/adapters.py:307-315",
+          "rank": 10,
+          "top1": "docs/community/faq.rst:81-85"
+        },
+        {
+          "id": "q12",
+          "kind": "factual",
+          "query": "how does the adapter get a proxy manager for a url",
+          "expected": "src/requests/adapters.py:269-277",
+          "rank": 1,
+          "top1": "src/requests/adapters.py:269-295"
+        },
+        {
+          "id": "q13",
+          "kind": "factual",
+          "query": "how is the response object built from the urllib3 response",
+          "expected": "src/requests/adapters.py:365-373",
+          "rank": 1,
+          "top1": "src/requests/adapters.py:365-393"
+        },
+        {
+          "id": "q14",
+          "kind": "factual",
+          "query": "how is the final request url constructed",
+          "expected": "src/requests/adapters.py:565-573",
+          "rank": 3,
+          "top1": "tests/test_requests.py:2286-2312"
+        },
+        {
+          "id": "q15",
+          "kind": "factual",
+          "query": "how are proxy headers computed",
+          "expected": "src/requests/adapters.py:613-621",
+          "rank": 3,
+          "top1": "HISTORY.md:1484-1508"
+        },
+        {
+          "id": "q16",
+          "kind": "procedural",
+          "query": "how does the adapter send the request through urllib3",
+          "expected": "src/requests/adapters.py:634-642",
+          "rank": 5,
+          "top1": "src/requests/adapters.py:158-181"
+        },
+        {
+          "id": "q17",
+          "kind": "factual",
+          "query": "how is the path url built from a parsed url",
+          "expected": "src/requests/models.py:112-120",
+          "rank": null,
+          "top1": "src/requests/utils.py:1040-1067"
+        },
+        {
+          "id": "q18",
+          "kind": "factual",
+          "query": "how are files encoded into a multipart form body",
+          "expected": "src/requests/models.py:183-191",
+          "rank": 3,
+          "top1": "docs/user/advanced.rst:389-395"
+        },
+        {
+          "id": "q19",
+          "kind": "procedural",
+          "query": "how is a hook registered for a request",
+          "expected": "src/requests/models.py:257-265",
+          "rank": null,
+          "top1": "src/requests/models.py:272-281"
+        },
+        {
+          "id": "q20",
+          "kind": "procedural",
+          "query": "how is the whole prepared request assembled",
+          "expected": "src/requests/models.py:424-432",
+          "rank": null,
+          "top1": "docs/user/advanced.rst:907-910"
+        },
+        {
+          "id": "q21",
+          "kind": "factual",
+          "query": "how are parameters encoded into a query string",
+          "expected": "src/requests/models.py:134-134",
+          "rank": null,
+          "top1": "docs/user/quickstart.rst:279-280"
+        },
+        {
+          "id": "q22",
+          "kind": "factual",
+          "query": "how does the response decode json content",
+          "expected": "src/requests/models.py:1091-1099",
+          "rank": 1,
+          "top1": "src/requests/models.py:1091-1112"
+        },
+        {
+          "id": "q23",
+          "kind": "factual",
+          "query": "how does the response guess its encoding when the header is missing",
+          "expected": "src/requests/models.py:897-904",
+          "rank": null,
+          "top1": "docs/user/advanced.rst:705-714"
+        },
+        {
+          "id": "q24",
+          "kind": "procedural",
+          "query": "how is a status error raised for a bad response",
+          "expected": "src/requests/models.py:1144-1152",
+          "rank": null,
+          "top1": "docs/user/quickstart.rst:384-386"
+        },
+        {
+          "id": "q25",
+          "kind": "factual",
+          "query": "how are cookies copied from a response into the jar",
+          "expected": "src/requests/cookies.py:135-143",
+          "rank": 1,
+          "top1": "src/requests/cookies.py:135-150"
+        },
+        {
+          "id": "q26",
+          "kind": "factual",
+          "query": "how are two cookie jars merged",
+          "expected": "src/requests/cookies.py:604-612",
+          "rank": 5,
+          "top1": "docs/user/quickstart.rst:466-469"
+        },
+        {
+          "id": "q27",
+          "kind": "factual",
+          "query": "how is http basic auth applied to a request",
+          "expected": "src/requests/auth.py:111-113",
+          "rank": null,
+          "top1": "src/requests/sessions.py:584-603"
+        },
+        {
+          "id": "q28",
+          "kind": "factual",
+          "query": "how is digest authentication implemented",
+          "expected": "src/requests/auth.py:321-329",
+          "rank": null,
+          "top1": "docs/user/authentication.rst:58-62"
+        },
+        {
+          "id": "q29",
+          "kind": "procedural",
+          "query": "how does the top level get helper work",
+          "expected": "src/requests/api.py:74-82",
+          "rank": null,
+          "top1": "docs/dev/contributing.rst:103-104"
+        },
+        {
+          "id": "q30",
+          "kind": "factual",
+          "query": "where is the default user agent assembled",
+          "expected": "src/requests/utils.py:951-959",
+          "rank": 2,
+          "top1": "src/requests/utils.py:942-948"
+        },
+        {
+          "id": "q31",
+          "kind": "factual",
+          "query": "how does the session pick the right adapter for a url",
+          "expected": "src/requests/sessions.py:870-878",
+          "rank": null,
+          "top1": "src/requests/adapters.py:158-181"
+        },
+        {
+          "id": "q32",
+          "kind": "factual",
+          "query": "how does the adapter obtain a connection for a tls request",
+          "expected": "src/requests/adapters.py:455-463",
+          "rank": 2,
+          "top1": "src/requests/adapters.py:158-181"
+        }
+      ],
+      "fused": [
+        {
+          "id": "q01",
+          "kind": "procedural",
+          "query": "where does a session actually send a prepared request",
+          "expected": "src/requests/sessions.py:752-760",
+          "rank": 2,
+          "top1": "docs/user/advanced.rst:119-128"
+        },
+        {
+          "id": "q02",
+          "kind": "factual",
+          "query": "how are session settings merged with per-request settings",
+          "expected": "src/requests/sessions.py:76-84",
+          "rank": 2,
+          "top1": "docs/user/advanced.rst:203-205"
+        },
+        {
+          "id": "q03",
+          "kind": "factual",
+          "query": "how are hooks merged between the session and the request",
+          "expected": "src/requests/sessions.py:108-116",
+          "rank": 1,
+          "top1": "src/requests/sessions.py:108-124"
+        },
+        {
+          "id": "q04",
+          "kind": "factual",
+          "query": "how does requests decide whether to strip the authorization header on a redirect",
+          "expected": "src/requests/sessions.py:154-162",
+          "rank": 1,
+          "top1": "src/requests/sessions.py:154-178"
+        },
+        {
+          "id": "q05",
+          "kind": "procedural",
+          "query": "how are redirects followed",
+          "expected": "src/requests/sessions.py:186-194",
+          "rank": 5,
+          "top1": "src/requests/sessions.py:814-829"
+        },
+        {
+          "id": "q06",
+          "kind": "factual",
+          "query": "how is the proxy configuration rebuilt for a redirected request",
+          "expected": "src/requests/sessions.py:334-342",
+          "rank": 1,
+          "top1": "src/requests/sessions.py:334-363"
+        },
+        {
+          "id": "q07",
+          "kind": "procedural",
+          "query": "how does the session turn a request into a prepared request",
+          "expected": "src/requests/sessions.py:511-519",
+          "rank": 5,
+          "top1": "src/requests/sessions.py:370-392"
+        },
+        {
+          "id": "q08",
+          "kind": "factual",
+          "query": "how do environment variables affect request settings",
+          "expected": "src/requests/sessions.py:831-839",
+          "rank": 5,
+          "top1": "docs/user/advanced.rst:614-621"
+        },
+        {
+          "id": "q09",
+          "kind": "procedural",
+          "query": "how do i mount a custom adapter for a url prefix",
+          "expected": "src/requests/sessions.py:888-896",
+          "rank": 5,
+          "top1": "tests/test_requests.py:1685-1707"
+        },
+        {
+          "id": "q10",
+          "kind": "factual",
+          "query": "how is the connection pool manager initialized in the http adapter",
+          "expected": "src/requests/adapters.py:239-247",
+          "rank": 1,
+          "top1": "src/requests/adapters.py:239-267"
+        },
+        {
+          "id": "q11",
+          "kind": "factual",
+          "query": "how is an ssl certificate verified",
+          "expected": "src/requests/adapters.py:307-315",
+          "rank": 2,
+          "top1": "docs/user/advanced.rst:207-216"
+        },
+        {
+          "id": "q12",
+          "kind": "factual",
+          "query": "how does the adapter get a proxy manager for a url",
+          "expected": "src/requests/adapters.py:269-277",
+          "rank": 1,
+          "top1": "src/requests/adapters.py:269-295"
+        },
+        {
+          "id": "q13",
+          "kind": "factual",
+          "query": "how is the response object built from the urllib3 response",
+          "expected": "src/requests/adapters.py:365-373",
+          "rank": 1,
+          "top1": "src/requests/adapters.py:365-393"
+        },
+        {
+          "id": "q14",
+          "kind": "factual",
+          "query": "how is the final request url constructed",
+          "expected": "src/requests/adapters.py:565-573",
+          "rank": 1,
+          "top1": "src/requests/adapters.py:565-594"
+        },
+        {
+          "id": "q15",
+          "kind": "factual",
+          "query": "how are proxy headers computed",
+          "expected": "src/requests/adapters.py:613-621",
+          "rank": 1,
+          "top1": "src/requests/adapters.py:613-632"
+        },
+        {
+          "id": "q16",
+          "kind": "procedural",
+          "query": "how does the adapter send the request through urllib3",
+          "expected": "src/requests/adapters.py:634-642",
+          "rank": 4,
+          "top1": "src/requests/adapters.py:158-181"
+        },
+        {
+          "id": "q17",
+          "kind": "factual",
+          "query": "how is the path url built from a parsed url",
+          "expected": "src/requests/models.py:112-120",
+          "rank": 5,
+          "top1": "src/requests/auth.py:190-227"
+        },
+        {
+          "id": "q18",
+          "kind": "factual",
+          "query": "how are files encoded into a multipart form body",
+          "expected": "src/requests/models.py:183-191",
+          "rank": 2,
+          "top1": "docs/user/advanced.rst:389-395"
+        },
+        {
+          "id": "q19",
+          "kind": "procedural",
+          "query": "how is a hook registered for a request",
+          "expected": "src/requests/models.py:257-265",
+          "rank": 2,
+          "top1": "docs/user/advanced.rst:429-437"
+        },
+        {
+          "id": "q20",
+          "kind": "procedural",
+          "query": "how is the whole prepared request assembled",
+          "expected": "src/requests/models.py:424-432",
+          "rank": 2,
+          "top1": "docs/user/advanced.rst:119-128"
+        },
+        {
+          "id": "q21",
+          "kind": "factual",
+          "query": "how are parameters encoded into a query string",
+          "expected": "src/requests/models.py:134-134",
+          "rank": null,
+          "top1": "src/requests/models.py:150-179"
+        },
+        {
+          "id": "q22",
+          "kind": "factual",
+          "query": "how does the response decode json content",
+          "expected": "src/requests/models.py:1091-1099",
+          "rank": 1,
+          "top1": "src/requests/models.py:1091-1112"
+        },
+        {
+          "id": "q23",
+          "kind": "factual",
+          "query": "how does the response guess its encoding when the header is missing",
+          "expected": "src/requests/models.py:897-904",
+          "rank": null,
+          "top1": "docs/user/advanced.rst:725-732"
+        },
+        {
+          "id": "q24",
+          "kind": "procedural",
+          "query": "how is a status error raised for a bad response",
+          "expected": "src/requests/models.py:1144-1152",
+          "rank": 5,
+          "top1": "docs/user/quickstart.rst:384-386"
+        },
+        {
+          "id": "q25",
+          "kind": "factual",
+          "query": "how are cookies copied from a response into the jar",
+          "expected": "src/requests/cookies.py:135-143",
+          "rank": 1,
+          "top1": "src/requests/cookies.py:135-150"
+        },
+        {
+          "id": "q26",
+          "kind": "factual",
+          "query": "how are two cookie jars merged",
+          "expected": "src/requests/cookies.py:604-612",
+          "rank": 1,
+          "top1": "src/requests/cookies.py:604-625"
+        },
+        {
+          "id": "q27",
+          "kind": "factual",
+          "query": "how is http basic auth applied to a request",
+          "expected": "src/requests/auth.py:111-113",
+          "rank": null,
+          "top1": "docs/user/authentication.rst:19-24"
+        },
+        {
+          "id": "q28",
+          "kind": "factual",
+          "query": "how is digest authentication implemented",
+          "expected": "src/requests/auth.py:321-329",
+          "rank": null,
+          "top1": "docs/user/authentication.rst:58-62"
+        },
+        {
+          "id": "q29",
+          "kind": "procedural",
+          "query": "how does the top level get helper work",
+          "expected": "src/requests/api.py:74-82",
+          "rank": null,
+          "top1": "docs/user/advanced.rst:44-46"
+        },
+        {
+          "id": "q30",
+          "kind": "factual",
+          "query": "where is the default user agent assembled",
+          "expected": "src/requests/utils.py:951-959",
+          "rank": 5,
+          "top1": "src/requests/utils.py:942-948"
+        },
+        {
+          "id": "q31",
+          "kind": "factual",
+          "query": "how does the session pick the right adapter for a url",
+          "expected": "src/requests/sessions.py:870-878",
+          "rank": 3,
+          "top1": "tests/test_requests.py:1731-1742"
+        },
+        {
+          "id": "q32",
+          "kind": "factual",
+          "query": "how does the adapter obtain a connection for a tls request",
+          "expected": "src/requests/adapters.py:455-463",
+          "rank": 1,
+          "top1": "src/requests/adapters.py:455-482"
+        }
+      ],
+      "dense": [
+        {
+          "id": "q01",
+          "kind": "procedural",
+          "query": "where does a session actually send a prepared request",
+          "expected": "src/requests/sessions.py:752-760",
+          "rank": 1,
+          "top1": "src/requests/sessions.py:752-779"
+        },
+        {
+          "id": "q02",
+          "kind": "factual",
+          "query": "how are session settings merged with per-request settings",
+          "expected": "src/requests/sessions.py:76-84",
+          "rank": 1,
+          "top1": "src/requests/sessions.py:76-105"
+        },
+        {
+          "id": "q03",
+          "kind": "factual",
+          "query": "how are hooks merged between the session and the request",
+          "expected": "src/requests/sessions.py:108-116",
+          "rank": 1,
+          "top1": "src/requests/sessions.py:108-124"
+        },
+        {
+          "id": "q04",
+          "kind": "factual",
+          "query": "how does requests decide whether to strip the authorization header on a redirect",
+          "expected": "src/requests/sessions.py:154-162",
+          "rank": 1,
+          "top1": "src/requests/sessions.py:154-178"
+        },
+        {
+          "id": "q05",
+          "kind": "procedural",
+          "query": "how are redirects followed",
+          "expected": "src/requests/sessions.py:186-194",
+          "rank": 7,
+          "top1": "tests/test_requests.py:1988-2005"
+        },
+        {
+          "id": "q06",
+          "kind": "factual",
+          "query": "how is the proxy configuration rebuilt for a redirected request",
+          "expected": "src/requests/sessions.py:334-342",
+          "rank": 1,
+          "top1": "src/requests/sessions.py:334-363"
+        },
+        {
+          "id": "q07",
+          "kind": "procedural",
+          "query": "how does the session turn a request into a prepared request",
+          "expected": "src/requests/sessions.py:511-519",
+          "rank": 1,
+          "top1": "src/requests/sessions.py:511-542"
+        },
+        {
+          "id": "q08",
+          "kind": "factual",
+          "query": "how do environment variables affect request settings",
+          "expected": "src/requests/sessions.py:831-839",
+          "rank": 5,
+          "top1": "docs/user/advanced.rst:614-621"
+        },
+        {
+          "id": "q09",
+          "kind": "procedural",
+          "query": "how do i mount a custom adapter for a url prefix",
+          "expected": "src/requests/sessions.py:888-896",
+          "rank": 5,
+          "top1": "tests/test_requests.py:1744-1755"
+        },
+        {
+          "id": "q10",
+          "kind": "factual",
+          "query": "how is the connection pool manager initialized in the http adapter",
+          "expected": "src/requests/adapters.py:239-247",
+          "rank": 2,
+          "top1": "src/requests/adapters.py:201-221"
+        },
+        {
+          "id": "q11",
+          "kind": "factual",
+          "query": "how is an ssl certificate verified",
+          "expected": "src/requests/adapters.py:307-315",
+          "rank": 2,
+          "top1": "docs/user/advanced.rst:207-216"
+        },
+        {
+          "id": "q12",
+          "kind": "factual",
+          "query": "how does the adapter get a proxy manager for a url",
+          "expected": "src/requests/adapters.py:269-277",
+          "rank": 2,
+          "top1": "src/requests/adapters.py:296-305"
+        },
+        {
+          "id": "q13",
+          "kind": "factual",
+          "query": "how is the response object built from the urllib3 response",
+          "expected": "src/requests/adapters.py:365-373",
+          "rank": 1,
+          "top1": "src/requests/adapters.py:365-393"
+        },
+        {
+          "id": "q14",
+          "kind": "factual",
+          "query": "how is the final request url constructed",
+          "expected": "src/requests/adapters.py:565-573",
+          "rank": 2,
+          "top1": "src/requests/cookies.py:60-78"
+        },
+        {
+          "id": "q15",
+          "kind": "factual",
+          "query": "how are proxy headers computed",
+          "expected": "src/requests/adapters.py:613-621",
+          "rank": 1,
+          "top1": "src/requests/adapters.py:613-632"
+        },
+        {
+          "id": "q16",
+          "kind": "procedural",
+          "query": "how does the adapter send the request through urllib3",
+          "expected": "src/requests/adapters.py:634-642",
+          "rank": null,
+          "top1": "src/requests/adapters.py:158-181"
+        },
+        {
+          "id": "q17",
+          "kind": "factual",
+          "query": "how is the path url built from a parsed url",
+          "expected": "src/requests/models.py:112-120",
+          "rank": 1,
+          "top1": "src/requests/models.py:111-130"
+        },
+        {
+          "id": "q18",
+          "kind": "factual",
+          "query": "how are files encoded into a multipart form body",
+          "expected": "src/requests/models.py:183-191",
+          "rank": 3,
+          "top1": "src/requests/models.py:635-652"
+        },
+        {
+          "id": "q19",
+          "kind": "procedural",
+          "query": "how is a hook registered for a request",
+          "expected": "src/requests/models.py:257-265",
+          "rank": 1,
+          "top1": "src/requests/models.py:257-270"
+        },
+        {
+          "id": "q20",
+          "kind": "procedural",
+          "query": "how is the whole prepared request assembled",
+          "expected": "src/requests/models.py:424-432",
+          "rank": 1,
+          "top1": "src/requests/models.py:424-451"
+        },
+        {
+          "id": "q21",
+          "kind": "factual",
+          "query": "how are parameters encoded into a query string",
+          "expected": "src/requests/models.py:134-134",
+          "rank": 3,
+          "top1": "src/requests/models.py:150-179"
+        },
+        {
+          "id": "q22",
+          "kind": "factual",
+          "query": "how does the response decode json content",
+          "expected": "src/requests/models.py:1091-1099",
+          "rank": 1,
+          "top1": "src/requests/models.py:1091-1112"
+        },
+        {
+          "id": "q23",
+          "kind": "factual",
+          "query": "how does the response guess its encoding when the header is missing",
+          "expected": "src/requests/models.py:897-904",
+          "rank": 10,
+          "top1": "docs/user/advanced.rst:725-732"
+        },
+        {
+          "id": "q24",
+          "kind": "procedural",
+          "query": "how is a status error raised for a bad response",
+          "expected": "src/requests/models.py:1144-1152",
+          "rank": 3,
+          "top1": "docs/user/quickstart.rst:384-386"
+        },
+        {
+          "id": "q25",
+          "kind": "factual",
+          "query": "how are cookies copied from a response into the jar",
+          "expected": "src/requests/cookies.py:135-143",
+          "rank": 1,
+          "top1": "src/requests/cookies.py:135-150"
+        },
+        {
+          "id": "q26",
+          "kind": "factual",
+          "query": "how are two cookie jars merged",
+          "expected": "src/requests/cookies.py:604-612",
+          "rank": 1,
+          "top1": "src/requests/cookies.py:604-625"
+        },
+        {
+          "id": "q27",
+          "kind": "factual",
+          "query": "how is http basic auth applied to a request",
+          "expected": "src/requests/auth.py:111-113",
+          "rank": 3,
+          "top1": "src/requests/auth.py:85-90"
+        },
+        {
+          "id": "q28",
+          "kind": "factual",
+          "query": "how is digest authentication implemented",
+          "expected": "src/requests/auth.py:321-329",
+          "rank": null,
+          "top1": "src/requests/auth.py:157-189"
+        },
+        {
+          "id": "q29",
+          "kind": "procedural",
+          "query": "how does the top level get helper work",
+          "expected": "src/requests/api.py:74-82",
+          "rank": null,
+          "top1": "tests/test_adapters.py:4-8"
+        },
+        {
+          "id": "q30",
+          "kind": "factual",
+          "query": "where is the default user agent assembled",
+          "expected": "src/requests/utils.py:951-959",
+          "rank": 6,
+          "top1": "src/requests/utils.py:942-948"
+        },
+        {
+          "id": "q31",
+          "kind": "factual",
+          "query": "how does the session pick the right adapter for a url",
+          "expected": "src/requests/sessions.py:870-878",
+          "rank": 1,
+          "top1": "src/requests/sessions.py:870-881"
+        },
+        {
+          "id": "q32",
+          "kind": "factual",
+          "query": "how does the adapter obtain a connection for a tls request",
+          "expected": "src/requests/adapters.py:455-463",
+          "rank": 1,
+          "top1": "src/requests/adapters.py:455-482"
+        }
+      ]
+    },
+    "misses": {
+      "bm25": [
+        "q01",
+        "q05",
+        "q07",
+        "q17",
+        "q19",
+        "q20",
+        "q21",
+        "q23",
+        "q24",
+        "q27",
+        "q28",
+        "q29",
+        "q31"
+      ],
+      "fused": [
+        "q21",
+        "q23",
+        "q27",
+        "q28",
+        "q29"
+      ],
+      "dense": [
+        "q16",
+        "q28",
+        "q29"
+      ]
+    },
+    "holdout": {
+      "source": "fused",
+      "rows": 7,
+      "k": 10,
+      "hit_at_1": 0.2857,
+      "hit_at_5": 0.8571,
+      "hit_at_10": 0.8571,
+      "mrr": 0.5119,
+      "misses": [
+        "q21"
+      ],
+      "detail": [
+        {
+          "id": "q01",
+          "kind": "procedural",
+          "query": "where does a session actually send a prepared request",
+          "expected": "src/requests/sessions.py:752-760",
+          "rank": 2,
+          "top1": "docs/user/advanced.rst:119-128"
+        },
+        {
+          "id": "q06",
+          "kind": "factual",
+          "query": "how is the proxy configuration rebuilt for a redirected request",
+          "expected": "src/requests/sessions.py:334-342",
+          "rank": 1,
+          "top1": "src/requests/sessions.py:334-363"
+        },
+        {
+          "id": "q11",
+          "kind": "factual",
+          "query": "how is an ssl certificate verified",
+          "expected": "src/requests/adapters.py:307-315",
+          "rank": 2,
+          "top1": "docs/user/advanced.rst:207-216"
+        },
+        {
+          "id": "q16",
+          "kind": "procedural",
+          "query": "how does the adapter send the request through urllib3",
+          "expected": "src/requests/adapters.py:634-642",
+          "rank": 4,
+          "top1": "src/requests/adapters.py:158-181"
+        },
+        {
+          "id": "q21",
+          "kind": "factual",
+          "query": "how are parameters encoded into a query string",
+          "expected": "src/requests/models.py:134-134",
+          "rank": null,
+          "top1": "src/requests/models.py:150-179"
+        },
+        {
+          "id": "q26",
+          "kind": "factual",
+          "query": "how are two cookie jars merged",
+          "expected": "src/requests/cookies.py:604-612",
+          "rank": 1,
+          "top1": "src/requests/cookies.py:604-625"
+        },
+        {
+          "id": "q31",
+          "kind": "factual",
+          "query": "how does the session pick the right adapter for a url",
+          "expected": "src/requests/sessions.py:870-878",
+          "rank": 3,
+          "top1": "tests/test_requests.py:1731-1742"
+        }
+      ]
+    },
+    "index_verify": {
+      "schema_version": 3,
+      "schema_ok": true,
+      "files": 94,
+      "chunks": 1734,
+      "fts_rows": 1734,
+      "orphan_chunks": 0,
+      "missing_fts_rows": 0,
+      "parse_status": {
+        "fallback": 58,
+        "parsed": 36
+      },
+      "chunks_by_kind": {
+        "class": 86,
+        "function": 710,
+        "module": 938
+      },
+      "duplicate_ord": 0,
+      "vectors": 1734,
+      "vector_dim": 384,
+      "missing_vectors": 0
+    }
+  }
+}

@@ -3,3 +3,6 @@ __pycache__/
 .venv/
 build/
 out/
+# mdBook staging tree and built site (CI publishes; nothing here is tracked)
+/build/
+/book/

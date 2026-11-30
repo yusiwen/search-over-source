@@ -35,11 +35,7 @@ definition the default path uses, which is the definition a user's answer comes 
 
 The recall curve is the interesting artefact, not the single value at the gate's `ef`:
 
-| `ef` | recall@10 (1M) | p95 |
-|---|---:|---:|
-| 32 | {{bench:M9#recall_at_10_1m_ef32}} | {{bench:M9#p95_ms_1m_ef32}} ms |
-| 64 | {{bench:M9#ann_recall_at_10_1m}} | {{bench:M9#ann_p95_ms_1m}} ms |
-| 128 | {{bench:M9#recall_at_10_1m_ef128}} | {{bench:M9#p95_ms_1m_ef128}} ms |
+<!-- facts: ef-curve -->
 
 Doubling `ef` from 64 to 128 buys the last two tenths of one percent of recall for a sixth of a millisecond.
 At this scale the honest default is the cheap one, because the latency is so far under the bar that paying for

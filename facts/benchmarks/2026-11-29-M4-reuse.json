@@ -1,0 +1,420 @@
+{
+  "schema": 1,
+  "milestone": "M4",
+  "date": "2026-11-29",
+  "tool": {
+    "version": "0.1.0",
+    "commit": "72c3a98"
+  },
+  "corpus": {
+    "name": "requests",
+    "commit": "3c7baaa",
+    "files": 24
+  },
+  "host": {
+    "runner": "local-dgxspark",
+    "platform": "linux-aarch64",
+    "python": "3.13.18"
+  },
+  "metrics": {
+    "edits": 20,
+    "sample_files": 24,
+    "reembed_ratio.chunk": 0.0611,
+    "reembed_ratio.file": 1.0,
+    "ratio_speedup": 16.37,
+    "chunks_in_touched.chunk": 409,
+    "chunks_embedded.chunk": 25,
+    "chunks_embedded.file": 409,
+    "mean_ms.chunk": 62.6,
+    "p95_ms.chunk": 269.94,
+    "mean_ms.file": 525.74,
+    "content_equal": 1,
+    "vectors_equal": 1,
+    "vector_max_delta": 0.0,
+    "integrity_ok": 1
+  },
+  "gate": {
+    "assertion": "a one-line edit inside a function re-embeds at most a tenth of that file's chunks, strictly fewer than file-granular re-indexing, and the resulting index (content and vectors) equals a full rebuild",
+    "threshold": "reembed_ratio.chunk<=0.10 and chunk<file and content_equal and vectors_equal and integrity_ok",
+    "pass": true
+  },
+  "limitations": {
+    "chunking": "paragraph windows (M1 baseline); tree-sitter function ranges arrive at M2",
+    "ranking": "BM25 only; no dense signal, no reranker, no query rewriting",
+    "cjk": "FTS5 unicode61 treats a CJK run as one token: no substring or word-level match",
+    "incremental": "per-file granularity: one edited line re-chunks the whole file",
+    "corpus": "single repository; multi-repo and cross-repo retrieval are M7",
+    "model_cache": "weights live in $XDG_CACHE_HOME/stope/models (~65 MB); fastembed's own default is TMPDIR, which is why the path is set explicitly",
+    "cli_cold_start": "each one-shot CLI invocation pays the embedding model load (~285 ms); the query p95 here is the in-process pipeline, not what a shell user feels",
+    "rg_baseline": "ripgrep is unranked and traverses in parallel, so its file order (and any rank derived from it) is not deterministic; found_rate is the stable number to quote"
+  },
+  "index_schema_version": 4,
+  "supersedes": null,
+  "extras": {
+    "reuse": {
+      "edits": 20,
+      "sample": 24,
+      "modes": {
+        "chunk": {
+          "edits_applied": 20,
+          "chunks_in_touched_files": 409,
+          "chunks_embedded": 25,
+          "reembed_ratio": 0.0611,
+          "mean_ms": 62.6,
+          "p95_ms": 269.94,
+          "max_ms": 269.94,
+          "initial_index_ms": 13501,
+          "initial_chunks_embedded": 492,
+          "per_edit": [
+            {
+              "file": "docs/_themes/flask_theme_support.py",
+              "chunks_in_file": 5,
+              "embedded": 1,
+              "new": 1,
+              "dropped": 1,
+              "ms": 21.11
+            },
+            {
+              "file": "docs/conf.py",
+              "chunks_in_file": 57,
+              "embedded": 1,
+              "new": 1,
+              "dropped": 1,
+              "ms": 24.2
+            },
+            {
+              "file": "setup.py",
+              "chunks_in_file": 2,
+              "embedded": 1,
+              "new": 1,
+              "dropped": 1,
+              "ms": 15.59
+            },
+            {
+              "file": "src/requests/__init__.py",
+              "chunks_in_file": 8,
+              "embedded": 2,
+              "new": 2,
+              "dropped": 2,
+              "ms": 128.07
+            },
+            {
+              "file": "src/requests/__version__.py",
+              "chunks_in_file": 1,
+              "embedded": 1,
+              "new": 1,
+              "dropped": 1,
+              "ms": 50.11
+            },
+            {
+              "file": "src/requests/_internal_utils.py",
+              "chunks_in_file": 3,
+              "embedded": 1,
+              "new": 1,
+              "dropped": 1,
+              "ms": 61.91
+            },
+            {
+              "file": "src/requests/_types.py",
+              "chunks_in_file": 18,
+              "embedded": 1,
+              "new": 1,
+              "dropped": 1,
+              "ms": 43.78
+            },
+            {
+              "file": "src/requests/adapters.py",
+              "chunks_in_file": 38,
+              "embedded": 2,
+              "new": 2,
+              "dropped": 2,
+              "ms": 120.87
+            },
+            {
+              "file": "src/requests/api.py",
+              "chunks_in_file": 11,
+              "embedded": 1,
+              "new": 1,
+              "dropped": 1,
+              "ms": 26.6
+            },
+            {
+              "file": "src/requests/auth.py",
+              "chunks_in_file": 29,
+              "embedded": 1,
+              "new": 1,
+              "dropped": 1,
+              "ms": 49.54
+            },
+            {
+              "file": "src/requests/certs.py",
+              "chunks_in_file": 3,
+              "embedded": 1,
+              "new": 1,
+              "dropped": 1,
+              "ms": 17.95
+            },
+            {
+              "file": "src/requests/compat.py",
+              "chunks_in_file": 4,
+              "embedded": 1,
+              "new": 1,
+              "dropped": 1,
+              "ms": 55.81
+            },
+            {
+              "file": "src/requests/cookies.py",
+              "chunks_in_file": 59,
+              "embedded": 1,
+              "new": 1,
+              "dropped": 1,
+              "ms": 51.64
+            },
+            {
+              "file": "src/requests/exceptions.py",
+              "chunks_in_file": 30,
+              "embedded": 1,
+              "new": 1,
+              "dropped": 1,
+              "ms": 33.28
+            },
+            {
+              "file": "src/requests/help.py",
+              "chunks_in_file": 7,
+              "embedded": 1,
+              "new": 1,
+              "dropped": 1,
+              "ms": 36.6
+            },
+            {
+              "file": "src/requests/hooks.py",
+              "chunks_in_file": 4,
+              "embedded": 1,
+              "new": 1,
+              "dropped": 1,
+              "ms": 34.03
+            },
+            {
+              "file": "src/requests/models.py",
+              "chunks_in_file": 73,
+              "embedded": 1,
+              "new": 1,
+              "dropped": 1,
+              "ms": 111.93
+            },
+            {
+              "file": "src/requests/packages.py",
+              "chunks_in_file": 3,
+              "embedded": 1,
+              "new": 1,
+              "dropped": 1,
+              "ms": 29.9
+            },
+            {
+              "file": "src/requests/sessions.py",
+              "chunks_in_file": 48,
+              "embedded": 1,
+              "new": 1,
+              "dropped": 1,
+              "ms": 69.12
+            },
+            {
+              "file": "src/requests/status_codes.py",
+              "chunks_in_file": 6,
+              "embedded": 4,
+              "new": 4,
+              "dropped": 4,
+              "ms": 269.94
+            }
+          ],
+          "content_equal": true,
+          "vectors_equal": true,
+          "vector_max_delta": 0.0,
+          "integrity_ok": true,
+          "missing_vectors": 0,
+          "orphan_chunks": 0
+        },
+        "file": {
+          "edits_applied": 20,
+          "chunks_in_touched_files": 409,
+          "chunks_embedded": 409,
+          "reembed_ratio": 1.0,
+          "mean_ms": 525.74,
+          "p95_ms": 1851.0,
+          "max_ms": 1851.0,
+          "initial_index_ms": 13069,
+          "initial_chunks_embedded": 492,
+          "per_edit": [
+            {
+              "file": "docs/_themes/flask_theme_support.py",
+              "chunks_in_file": 5,
+              "embedded": 5,
+              "new": 5,
+              "dropped": 5,
+              "ms": 219.99
+            },
+            {
+              "file": "docs/conf.py",
+              "chunks_in_file": 57,
+              "embedded": 57,
+              "new": 57,
+              "dropped": 57,
+              "ms": 607.33
+            },
+            {
+              "file": "setup.py",
+              "chunks_in_file": 2,
+              "embedded": 2,
+              "new": 2,
+              "dropped": 2,
+              "ms": 34.99
+            },
+            {
+              "file": "src/requests/__init__.py",
+              "chunks_in_file": 8,
+              "embedded": 8,
+              "new": 8,
+              "dropped": 8,
+              "ms": 381.25
+            },
+            {
+              "file": "src/requests/__version__.py",
+              "chunks_in_file": 1,
+              "embedded": 1,
+              "new": 1,
+              "dropped": 1,
+              "ms": 52.11
+            },
+            {
+              "file": "src/requests/_internal_utils.py",
+              "chunks_in_file": 3,
+              "embedded": 3,
+              "new": 3,
+              "dropped": 3,
+              "ms": 149.97
+            },
+            {
+              "file": "src/requests/_types.py",
+              "chunks_in_file": 18,
+              "embedded": 18,
+              "new": 18,
+              "dropped": 18,
+              "ms": 607.44
+            },
+            {
+              "file": "src/requests/adapters.py",
+              "chunks_in_file": 38,
+              "embedded": 38,
+              "new": 38,
+              "dropped": 38,
+              "ms": 1130.14
+            },
+            {
+              "file": "src/requests/api.py",
+              "chunks_in_file": 11,
+              "embedded": 11,
+              "new": 11,
+              "dropped": 11,
+              "ms": 382.43
+            },
+            {
+              "file": "src/requests/auth.py",
+              "chunks_in_file": 29,
+              "embedded": 29,
+              "new": 29,
+              "dropped": 29,
+              "ms": 1099.64
+            },
+            {
+              "file": "src/requests/certs.py",
+              "chunks_in_file": 3,
+              "embedded": 3,
+              "new": 3,
+              "dropped": 3,
+              "ms": 44.31
+            },
+            {
+              "file": "src/requests/compat.py",
+              "chunks_in_file": 4,
+              "embedded": 4,
+              "new": 4,
+              "dropped": 4,
+              "ms": 208.57
+            },
+            {
+              "file": "src/requests/cookies.py",
+              "chunks_in_file": 59,
+              "embedded": 59,
+              "new": 59,
+              "dropped": 59,
+              "ms": 1374.46
+            },
+            {
+              "file": "src/requests/exceptions.py",
+              "chunks_in_file": 30,
+              "embedded": 30,
+              "new": 30,
+              "dropped": 30,
+              "ms": 421.92
+            },
+            {
+              "file": "src/requests/help.py",
+              "chunks_in_file": 7,
+              "embedded": 7,
+              "new": 7,
+              "dropped": 7,
+              "ms": 326.34
+            },
+            {
+              "file": "src/requests/hooks.py",
+              "chunks_in_file": 4,
+              "embedded": 4,
+              "new": 4,
+              "dropped": 4,
+              "ms": 112.31
+            },
+            {
+              "file": "src/requests/models.py",
+              "chunks_in_file": 73,
+              "embedded": 73,
+              "new": 73,
+              "dropped": 73,
+              "ms": 1851.0
+            },
+            {
+              "file": "src/requests/packages.py",
+              "chunks_in_file": 3,
+              "embedded": 3,
+              "new": 3,
+              "dropped": 3,
+              "ms": 68.12
+            },
+            {
+              "file": "src/requests/sessions.py",
+              "chunks_in_file": 48,
+              "embedded": 48,
+              "new": 48,
+              "dropped": 48,
+              "ms": 1120.93
+            },
+            {
+              "file": "src/requests/status_codes.py",
+              "chunks_in_file": 6,
+              "embedded": 6,
+              "new": 6,
+              "dropped": 6,
+              "ms": 321.58
+            }
+          ],
+          "content_equal": true,
+          "vectors_equal": true,
+          "vector_max_delta": 0.0,
+          "integrity_ok": true,
+          "missing_vectors": 0,
+          "orphan_chunks": 0
+        }
+      },
+      "ratio_speedup": 16.37
+    }
+  }
+}
