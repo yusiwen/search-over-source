@@ -1,0 +1,6 @@
+# Chapter pin — the engine revision this chapter describes (CHARTER §9.1.6).
+tool_repo = "https://github.com/yusiwen/stope"
+tool_commit = "c1510da"
+milestone = "M8"
+examples = []
+number_keys = ["doctor_rows", "doctor_verdict"]
