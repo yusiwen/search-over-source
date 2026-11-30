@@ -82,7 +82,8 @@ def render_text(text: str, tables: dict[str, dict[str, Any]], benchmarks: dict[s
 
 
 def chapters(root: Path) -> list[Path]:
-    return sorted(root.glob("ch*/index.md"))
+    """Every page the book publishes: the landing page and the chapters."""
+    return sorted(root.glob("home/index.md")) + sorted(root.glob("ch*/index.md"))
 
 
 def check(tables: dict[str, dict[str, Any]], benchmarks: dict[str, dict[str, Any]], root: Path) -> list[str]:

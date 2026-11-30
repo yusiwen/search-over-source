@@ -33,19 +33,27 @@ import facts  # noqa: E402
 import inject_output  # noqa: E402
 
 #: The reader-facing arc. One part per milestone, because that is what the book's evidence is organised around:
-#: each part is three chapters, one gate, one benchmark. ch01 is the scope statement rather than a milestone
-#: chapter, so it opens Part I.
-PARTS: list[tuple[str, list[str]]] = [
-    ("Why grep is not enough", ["ch01", "ch02", "ch03", "ch04"]),
-    ("What a unit of code is", ["ch05", "ch06", "ch07"]),
-    ("One ranking out of several", ["ch08", "ch09", "ch10"]),
-    ("What “changed” means", ["ch11", "ch12", "ch13"]),
-    ("The top of the list", ["ch14", "ch15", "ch16"]),
-    ("The tool as a surface", ["ch17", "ch18", "ch19"]),
-    ("More code, more repositories", ["ch20", "ch21", "ch22"]),
-    ("Into someone else's hands", ["ch23", "ch24", "ch25"]),
-    ("A million vectors, and the ledger", ["ch26", "ch27", "ch28"]),
+#: each part is three chapters, one gate, one benchmark. ch01 states the scope rather than reporting a milestone, so
+#: it sits in Part 0 "Before you start" — a reader who opens the table of contents should not be told that the first
+#: thing in the book is an argument about grep.
+#:
+#: The numeral is spelled out rather than computed: "Part 0" is not the predecessor of "Part I" in any base, and a
+#: helper that pretended otherwise would be clever at the cost of being wrong.
+PARTS: list[tuple[str, str, list[str]]] = [
+    ("0", "Before you start", ["ch01"]),
+    ("I", "Why grep is not enough", ["ch02", "ch03", "ch04"]),
+    ("II", "What a unit of code is", ["ch05", "ch06", "ch07"]),
+    ("III", "One ranking out of several", ["ch08", "ch09", "ch10"]),
+    ("IV", "What “changed” means", ["ch11", "ch12", "ch13"]),
+    ("V", "The top of the list", ["ch14", "ch15", "ch16"]),
+    ("VI", "The tool as a surface", ["ch17", "ch18", "ch19"]),
+    ("VII", "More code, more repositories", ["ch20", "ch21", "ch22"]),
+    ("VIII", "Into someone else's hands", ["ch23", "ch24", "ch25"]),
+    ("IX", "A million vectors, and the ledger", ["ch26", "ch27", "ch28"]),
 ]
+
+#: The landing page, staged as its own directory so the source tree keeps one shape (dir/index.md) everywhere.
+HOME = "home"
 
 
 def heading(path: Path) -> str:
@@ -57,20 +65,9 @@ def heading(path: Path) -> str:
     raise SystemExit(f"{path}: no H1 — a chapter without a title cannot enter SUMMARY.md")
 
 
-def roman(n: int) -> str:
-    """Part numerals as the table of contents writes them: I … IX."""
-    table = [(9, "IX"), (5, "V"), (4, "IV"), (1, "I")]
-    out = ""
-    for value, glyph in table:
-        while n >= value:
-            out += glyph
-            n -= value
-    return out
-
-
 def summary(root: Path) -> str:
     chapters = {path.parent.name: path for path in sorted(root.glob("ch*/index.md"))}
-    listed = {name for _, names in PARTS for name in names}
+    listed = {name for _, _, names in PARTS for name in names}
     missing = sorted(set(chapters) - listed)
     unknown = sorted(listed - set(chapters))
     if missing:
@@ -79,8 +76,12 @@ def summary(root: Path) -> str:
         raise SystemExit(f"PARTS names chapters that do not exist: {unknown}")
 
     lines = ["# Summary", ""]
-    for index, (title, names) in enumerate(PARTS, start=1):
-        lines.append(f"# Part {roman(index)} · {title}")
+    if (root / HOME / "index.md").exists():
+        # "Home" is the nav label, not the page's H1: the sidebar entry has to be one word long to read like a root.
+        lines.append(f"[Home]({HOME}/index.md)")
+        lines.append("")
+    for numeral, title, names in PARTS:
+        lines.append(f"# Part {numeral} · {title}")
         lines.append("")
         for name in names:
             path = chapters[name]
@@ -106,6 +107,15 @@ def main(argv: list[str] | None = None) -> int:
     tables = facts.load_tables(root / "facts" / "tables.toml")
 
     copied = 0
+    home = root / HOME / "index.md"
+    if home.exists():
+        text = home.read_text(encoding="utf-8")
+        text = inject_output.render(text, benchmarks, str(home))
+        text = facts.render_text(text, tables, benchmarks, str(home))
+        (out / HOME).mkdir(parents=True, exist_ok=True)
+        (out / HOME / "index.md").write_text(text, encoding="utf-8")
+        copied += 1
+
     for chapter in sorted(root.glob("ch*/index.md")):
         text = chapter.read_text(encoding="utf-8")
         text = inject_output.render(text, benchmarks, str(chapter))

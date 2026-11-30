@@ -18,6 +18,7 @@ and one benchmark; a chapter may not describe an engine state that does not exis
 
 | Milestone | Engine state | Chapters | Part |
 |---|---|---|---|
+| — | the scope statement: who the book is for, the two corpora | ch01 | 0 |
 | M1 | scan + chunk + SQLite + BM25, golden set, coverage, incremental equivalence | ch02–ch04 | I |
 | M2 | tree-sitter chunking on the Query API, coverage ≥ 95% | ch05–ch07 | II |
 | M3 | dense retrieval + hybrid fusion, and the gate it forced me to rewrite | ch08–ch10 | III |
@@ -28,7 +29,8 @@ and one benchmark; a chapter may not describe an engine state that does not exis
 | M8 | installable, lazy dense indexing, `doctor` | ch23–ch25 | VIII |
 | M9 | approximate retrieval, with its recall measured | ch26–ch28 | IX |
 
-ch01 is the scope statement rather than a milestone chapter, and opens Part I.
+ch01 states the scope rather than reporting a milestone, so it sits in **Part 0 · Before you start**, behind a
+landing page. Part I therefore opens on M1's three chapters.
 
 What is still owed is written down rather than implied: four open gaps — dense indexing throughput, the size of
 the Go golden set, performance figures from a single machine, and multi-repository behaviour verified on only two

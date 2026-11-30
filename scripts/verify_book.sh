@@ -7,7 +7,10 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 BENCHMARKS="${BENCHMARKS:-facts/benchmarks}"
-CHAPTERS=$(find ch* -maxdepth 1 -name index.md | wc -l | tr -d ' ')
+# Every page the book publishes: the landing page plus the chapters. Counted from the source tree so a page that
+# exists but never reaches SUMMARY.md shows up as a mismatch instead of disappearing quietly.
+PAGES=$( { find ch* -maxdepth 1 -name index.md; [ -f home/index.md ] && echo home/index.md; } | wc -l | tr -d ' ')
+CHAPTERS=$PAGES
 
 echo "== 0. the vendored evidence matches the umbrella repository (when it is here) =="
 # facts/benchmarks/ is a vendored copy because CI cannot read a private repository. A copy that silently drifts
@@ -67,9 +70,10 @@ echo "pin holds ($(bash scripts/mdbook.sh --version))"
 echo
 echo "== 3. every chapter is a real page, not a stub the build invented =="
 pages=$(find book -name index.html -not -path 'book/index.html' | wc -l | tr -d ' ')
-echo "chapter pages: $pages (source chapters: $CHAPTERS)"
-if [ "$pages" -ne "$CHAPTERS" ]; then
-  echo "FAIL: page count does not match the chapter count" >&2
+staged=$(find build/src -name '*.md' ! -name 'SUMMARY.md' | wc -l | tr -d ' ')
+echo "pages built: $pages (staged markdown pages: $staged, source pages: $PAGES)"
+if [ "$pages" -ne "$staged" ] || [ "$staged" -ne "$PAGES" ]; then
+  echo "FAIL: page counts disagree (book / staged / source) — a page is missing from SUMMARY.md or from the stage" >&2
   exit 1
 fi
 small=$(find book -name index.html -not -path 'book/index.html' -size -1200c | wc -l | tr -d ' ')
@@ -119,10 +123,42 @@ echo
 echo "== 8. the print edition exists and carries every chapter =="
 title_count=$(grep -c '<h1 id=' book/print.html || true)
 echo "print.html: $(du -h book/print.html | cut -f1), ${title_count} h1 blocks"
-if [ "$title_count" -lt "$CHAPTERS" ]; then
+if [ "$title_count" -lt "$PAGES" ]; then
   echo "FAIL: print.html has fewer chapters than the book" >&2
   exit 1
 fi
+
+echo
+echo "== 9. the landing page and the table of contents list the same parts =="
+# The home page carries its own Part table, which is prose (the second column is the question each part answers, not
+# the part title, so it cannot be generated from PARTS). Prose that duplicates a list drifts, so the numerals are
+# compared: add a part in the summary and forget the landing page, and this fails instead of shipping a stale map.
+python3 - <<'PY'
+import re, pathlib, sys
+
+summary = pathlib.Path("build/src/SUMMARY.md").read_text(encoding="utf-8")
+home = pathlib.Path("build/src/home/index.md").read_text(encoding="utf-8")
+
+in_summary = re.findall(r"^# Part (\S+) · ", summary, re.M)
+in_home = []
+for line in home.splitlines():
+    cell = re.match(r"^\|\s*([^|]+?)\s*\|", line)
+    if not cell:
+        continue
+    first = cell.group(1).strip()
+    if first in ("Part", "---", ""):
+        continue
+    numeral = first.split("·")[0].strip()
+    if re.fullmatch(r"[0-9IVX]+", numeral):
+        in_home.append(numeral)
+
+missing = [n for n in in_summary if n not in in_home]
+extra = [n for n in in_home if n not in in_summary]
+if missing or extra:
+    print(f"landing page missing parts: {missing}; listing parts that do not exist: {extra}")
+    sys.exit(1)
+print(f"clean ({len(in_summary)} part(s) on both)")
+PY
 
 echo
 echo "gate: pass"

@@ -48,7 +48,11 @@ def lint_file(path: Path) -> list[str]:
 
 def main(argv: list[str]) -> int:
     root = Path(argv[argv.index("--root") + 1]) if "--root" in argv else Path(".")
-    chapters = sorted(root.glob("ch*/index.md")) + sorted(root.glob("appx/*.md"))
+    chapters = (
+        sorted(root.glob("home/index.md"))
+        + sorted(root.glob("ch*/index.md"))
+        + sorted(root.glob("appx/*.md"))
+    )
     if not chapters:
         print(f"no chapters found under {root}", file=sys.stderr)
         return 2
@@ -62,7 +66,7 @@ def main(argv: list[str]) -> int:
     if problems:
         print(f"\n{len(problems)} bare number(s): a chapter may only cite numbers through a benchmark placeholder.")
         return 1
-    print(f"ok — {len(chapters)} chapter(s), no bare decimals")
+    print(f"ok — {len(chapters)} page(s), no bare decimals")
     return 0
 
 
