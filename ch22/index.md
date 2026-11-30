@@ -70,8 +70,22 @@ regression, since a second write path added outside the transaction would fail i
 
 The amendment (ADR-0014) is that v1.0 ships when the **structural** rows are green and the performance rows
 are green *or carried with their measured numbers and a plan*. That is a weaker claim than "all green", made
-in writing, with the evidence that forces it — and M8's scope is precisely the two carried rows: an ANN index
-behind `vectors.search_vectors`, and an embedding pass that is worth its wall clock.
+in writing, with the evidence that forces it.
+
+Carrying two rows is not one kind of debt, and which milestone owns each depends on a single question: **does
+the fix change a number this book has already printed?**
+
+* The **embedding** row does not have to. Its symptom is "I cannot search for two minutes after I start", and
+  that is fixed by serving the lexical index first and streaming vectors in behind it — no quantisation, no
+  different model, not one ranking number moves. That ride-along belongs to v1.0 (M8), because it changes
+  *when* a result is available, not *what* the result is.
+* The **1M latency** row cannot avoid it. Its fix is an approximate index, and approximate retrieval is a
+  recall trade: every ranking measured in chapters 8 through 18 came from an exact sweep. That is a milestone
+  with its own holdout and its own recall bar (M9), not a performance patch smuggled into a release.
+
+Putting both in one milestone would have produced the worst of both: a v1.0 gate that has to answer "does a
+stranger get a result in ten minutes" *and* "is recall within two points of exact", and chapters 8–16 quietly
+becoming historical.
 
 The alternative — declaring victory and quietly re-scoping the bars — would leave the next reader to
 rediscover all of this with worse data.
