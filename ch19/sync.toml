@@ -1,7 +1,7 @@
 # Chapter pin — the engine revision this chapter describes (CHARTER §9.1.6).
 tool_repo = "https://github.com/yusiwen/stope"
-tool_commit = "08ff145"
+tool_commit = "07b64e1"
 milestone = "M6"
 examples = []
-number_keys = ["sandbox_files", "located_rank", "workflow_turns", "workflow_ms", "workflow_ok"]
+number_keys = ["sandbox_files", "located_rank", "workflow_turns", "workflow_ms", "workflow_ok", "workflow_prompt_tokens", "workflow_completion_tokens", "workflow_policy", "workflow_model"]
 # the friction-test chapter

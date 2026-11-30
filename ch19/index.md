@@ -22,41 +22,59 @@ destructive without consequence — an agent that edits your working tree is a b
 
 ## 19.2 What happened
 
+Both policies run the same loop. The numbers below are from the model-driven run — a local SGLang endpoint
+(Qwen3.8-27B, temperature `0`), not a scripted stand-in:
+
 | | |
 |---|---|
 | located the target | rank {{bench:M6#located_rank}} of the `find` result |
 | edited | yes, anchored on the span the index returned |
-| tests | passed — the workflow writes its own test file and runs it against the sandbox source |
+| tests | passed |
 | turns | {{bench:M6#workflow_turns}} |
 | wall clock | {{bench:M6#workflow_ms}} ms |
+| tokens | {{bench:M6#workflow_prompt_tokens}} prompt, {{bench:M6#workflow_completion_tokens}} completion |
 
 The edit is anchored on the **span from the index**, not on a line number the policy was told: the policy
-gets a hit (path, start, end, symbol) and rewrites that text. That is the only thing an agent has, and a
-harness that cheats by knowing the file layout would prove nothing.
+gets a hit (path, start, end, symbol) and rewrites that text. A harness that cheats by knowing the file
+layout would prove nothing.
 
-## 19.3 Two policies, one loop
+## 19.3 What the model actually did
 
-`workflow.py` is policy-agnostic, and this is the honest part of the chapter:
+A pass/fail flag is not evidence. The diff is:
 
-* **`scripted`** — a deterministic policy. It runs in CI with no model and no network, and it exercises the
-  interface for real: it queries, reads the span, patches, writes tests, runs them. The benchmark in this
-  chapter used this policy, because **no model endpoint was available on the machine that ran it.**
-* **`llm`** — the same loop with an OpenAI-compatible chat endpoint choosing the tool calls (`find`,
-  `read_file`, `write_file`, `run_tests`). Its failure mode is explicit: if the endpoint is unreachable the
-  result carries `model endpoint unreachable: …` rather than a silent zero.
+```python
+class SessionRedirectMixin:
+    max_redirects: int
+    trust_env: bool
+    cookies: RequestsCookieJar
+    strips_auth_on_redirect: bool = True          # <- added
 
-So what the numbers above prove is the *interface*, not the model: this index, behind this protocol, is
-sufficient for a locate-edit-verify loop at rank 1, and the loop is bounded and reproducible. What they do
-not prove is that a language model drives it well — that run needs an endpoint, and the harness is ready
-for it:
-
-```
-stope workflow --corpus ~/.cache/stope/corpora/requests --policy llm \
-               --base-url http://127.0.0.1:8000/v1 --model <model>
+    def should_strip_auth(self, old_url: str, new_url: str) -> bool:
+        """Decide whether Authorization header should be removed when redirecting"""
+        if not self.strips_auth_on_redirect:      # <- added
+            return False
+        old_parsed = urlparse(old_url)
 ```
 
-Reporting this as "an agent did it" without that run would be exactly the kind of claim this project's
-whole apparatus exists to prevent.
+and three tests in `tests/test_requests.py` — the default is True, a subclass can override it, an instance
+can override it, and each case is exercised across host change, scheme downgrade and port change. That is
+better than the task asked for: the required cases were two.
+
+Three things about this are worth more than the score:
+
+* **It extended the existing test file** instead of the harness's own. That was only possible because
+  `run_tests` takes a pytest selector; a fixed file name would have forced the model into the harness's
+  shape, and the harness would have measured its own scaffolding.
+* **It read before it wrote.** The transcript is `find, find, read_file, read_file, find, read_file,
+  write_file, write_file, write_file, run_tests` — three searches and three reads before the first edit.
+  A model that writes first and reads after produces diffs that look plausible and are wrong.
+* **It stopped at five turns**, because the loop ends when the change is in place and a test run says
+  passed. Earlier versions kept going after proof and burned 8 and 12 turns; that is a harness bug, not
+  model behaviour.
+
+> The same task took 12, 8 and 5 turns across runs. A single run of an LLM workflow is an anecdote; the
+> claim this chapter makes is about the *interface* being sufficient and the loop being bounded, not about
+> the model being reliable.
 
 ## 19.4 What friction would look like
 
@@ -83,8 +101,9 @@ Named honestly, because a milestone that reports success should say where the ce
   different, cheaper question and deserves its own tool.
 * **No context assembly.** Ten chunks with paths is a list; an agent often wants "the function, its
   imports, and the two callers", which is a different query shape.
-* **No cost accounting.** Tokens spent per tool call are not measured here, and for an agent that queries
-  fifty times they matter more than the 25 ms.
+* **Cost is measured coarsely.** The run above spent {{bench:M6#workflow_prompt_tokens}} prompt tokens for
+  {{bench:M6#workflow_turns}} turns — the context grows with every `read_file`, and nothing here trims it.
+  A production harness budgets context, not just calls.
 
 ## 19.6 The one thing to remember
 

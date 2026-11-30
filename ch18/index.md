@@ -56,7 +56,8 @@ evidence.
 
 ## 18.3 What the number does not say
 
-A 25 ms round trip is the *server's* latency on a warm process with the index mapped from the OS cache. It
+A {{bench:M6#mcp_p95_ms}} ms round trip is the *server's* latency on a warm process with the index mapped
+from the OS cache. It
 does not include:
 
 * the first query after the model loads (~285 ms, once per process lifetime — still there, just amortised);
