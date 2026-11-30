@@ -17,7 +17,10 @@ case "$(uname -s)-$(uname -m)" in
 esac
 
 BIN="build/bin/mdbook"
-if [ ! -x "$BIN" ] || [ "$("$BIN" --version 2>/dev/null | awk '{print $2}')" != "$VERSION" ]; then
+# `mdbook --version` prints "mdbook v0.5.4": strip the leading v before comparing, or this re-downloads on every
+# invocation (which it did, silently, until `serve` started failing to come up in time).
+have="$("$BIN" --version 2>/dev/null | awk '{print $2}' | sed 's/^v//')"
+if [ ! -x "$BIN" ] || [ "$have" != "$VERSION" ]; then
   mkdir -p build/bin build/dl
   URL="https://github.com/rust-lang/mdBook/releases/download/v${VERSION}/mdbook-v${VERSION}-${TARGET}.tar.gz"
   echo "fetching mdbook v${VERSION} (${TARGET})" >&2
