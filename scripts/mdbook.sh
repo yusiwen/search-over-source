@@ -19,7 +19,14 @@ esac
 BIN="build/bin/mdbook"
 # `mdbook --version` prints "mdbook v0.5.4": strip the leading v before comparing, or this re-downloads on every
 # invocation (which it did, silently, until `serve` started failing to come up in time).
-have="$("$BIN" --version 2>/dev/null | awk '{print $2}' | sed 's/^v//')"
+#
+# The existence check must come FIRST. Asking a missing binary for its version returns 127, and under `set -e` an
+# assignment from that command substitution aborts the script — which is how the fix above broke CI on a clean
+# checkout while passing on a machine that already had build/bin/mdbook.
+have=""
+if [ -x "$BIN" ]; then
+  have="$("$BIN" --version 2>/dev/null | awk '{print $2}' | sed 's/^v//' || true)"
+fi
 if [ ! -x "$BIN" ] || [ "$have" != "$VERSION" ]; then
   mkdir -p build/bin build/dl
   URL="https://github.com/rust-lang/mdBook/releases/download/v${VERSION}/mdbook-v${VERSION}-${TARGET}.tar.gz"

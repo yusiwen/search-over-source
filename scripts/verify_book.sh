@@ -56,6 +56,14 @@ if grep -q ' WARN ' "$log"; then
 fi
 echo "clean ($(grep -c INFO "$log" || true) info line(s))"
 
+# The pin is only a pin if it stops the download. A version comparison that never matches re-fetches the archive on
+# every invocation, which is invisible in a green build and turned `mdbook serve` into a timeout.
+if bash scripts/mdbook.sh --version 2>&1 | grep -q 'fetching'; then
+  echo "FAIL: mdbook was downloaded again with build/bin/mdbook already present (.mdbook-version vs --version mismatch)" >&2
+  exit 1
+fi
+echo "pin holds ($(bash scripts/mdbook.sh --version))"
+
 echo
 echo "== 3. every chapter is a real page, not a stub the build invented =="
 pages=$(find book -name index.html -not -path 'book/index.html' | wc -l | tr -d ' ')
