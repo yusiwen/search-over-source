@@ -43,6 +43,11 @@ Adding Go touched the loop in exactly one place: the spans are now computed thro
 algorithm — query captures, drop nested definitions, sort, emit gaps, split over-long chunks — is unchanged,
 which is the claim this chapter is making.
 
+<figure class="book-figure">{{#include ../figures/20-one-pipeline-two-profiles.svg}}</figure>
+
+*Figure 20.1 — the loop asks the profile; it never learns what Go is. Every difference between the languages arrives
+as a field, which is what makes the second language a table entry rather than a branch.*
+
 ## 20.2 The two bugs the instruments caught
 
 Neither of these was found by a test I wrote for Go. Both were found by instruments built for Python in

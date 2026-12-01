@@ -1,6 +1,6 @@
 # Figure plan
 
-> **Status**: 10 of 21 drawn — ch04, ch05, ch09, ch10 ×2, ch11, ch16, ch23, ch25, ch26. This file is repository material, not book content: it never
+> **Status**: 13 of 21 drawn — ch04, ch05, ch08, ch09, ch10 ×2, ch11, ch14, ch16, ch20, ch23, ch25, ch26. This file is repository material, not book content: it never
 > appears in the built site.
 >
 > **Rule**: a figure must be cheaper to author than the paragraph it replaces, and must carry a claim the prose
@@ -24,12 +24,12 @@ benchmark file, and a metric that disappears fails the build instead of drawing 
 |---|---|---|---|---|---|---|---|
 | 1 | ch04 | `04-four-signals.svg` | four cards → one bar | each signal answers a question the others cannot, and each is paid for at a different time | drawn | P0 | **done** |
 | 2 | ch05 | `05-window-vs-symbol.svg` | two panels, same file | a fixed window cuts a function in half; a symbol-aligned span does not | drawn | P0 | **done** |
-| 3 | ch08 | `08-vocabulary-gap.svg` | embedding space + two queries | when the words are not in the code, lexical returns nothing and dense returns neighbours | drawn | P0 | todo |
+| 3 | ch08 | `08-vocabulary-gap.svg` | query and chunk side by side | the question describes behaviour and the code names mechanism, so no string is worth matching | drawn | P0 | **done** |
 | 4 | ch09 | `09-rank-decay.svg` | 1/(k+rank) across ranks | RRF's curve is nearly flat, so agreement at mediocre ranks beats one first place — and a null rank is not a zero | arithmetic (k=60, α) | P0 | **done** |
 | 5 | ch10 | `10-ceiling.svg` | four bars + a ceiling line | the target sat above the union of the two lists, so no combiner could reach it | gen M3 `union` | P0 | **done** |
 | 5b | ch10 | `10-alpha-curve.svg` | three metrics against α | hit@5 plateaus and the rule takes its left edge; hit@1 and MRR disagree about the top | gen M3 `weight_curve` | P0 | **done** |
 | 6 | ch11 | `11-identity-three-ways.svg` | insert 5 lines, three identities | a line-range identity re-issues most of the file for an edit nobody asked to re-embed | drawn | P0 | **done** |
-| 7 | ch14 | `14-two-stage-funnel.svg` | pool → rerank → top slot | recall@10 and hit@1 are different questions; more fusion cannot fix the second | drawn | P0 | todo |
+| 7 | ch14 | `14-two-stage-funnel.svg` | three nested stages × 2 pipelines | the pool can be complete while the first slot is still wrong: a reranker reorders a pool, it does not fix one | gen M5b `holdout` | P0 | **done** |
 | 8 | ch16 | `16-quality-latency.svg` | scatter, one point per reranker | the cross-encoder is slower *and* worse here, not "stronger but dearer" | gen M5b `conditions` | P0 | **done** |
 | 9 | ch18 | `18-two-clocks.svg` | cold process vs resident | how much of the cold number is interpreter start rather than query cost | gen M6b | P0 | todo |
 | 10 | ch23 | `23-stranger-sequence.svg` | two orderings on one log axis | the same work, in a different order: the first answer moves two orders of magnitude and the total does not | gen M8 | P0 | **done** |
@@ -40,7 +40,7 @@ benchmark file, and a metric that disappears fails the build instead of drawing 
 | 15 | ch07 | `07-m1-vs-m2.svg` | three metrics, two milestones | what the correctness layer bought, per metric | gen M1+M2 | P1 | todo |
 | 16 | ch13 | `13-keystroke-cost.svg` | incremental vs full rebuild | one keystroke re-embeds a fraction of the corpus | gen M4 | P1 | todo |
 | 17 | ch15 | `15-lambda-plateau.svg` | 7-point λ sweep + floor | one parameter and a prior beat six fitted weights | gen `strength_curve` | P1 | todo |
-| 18 | ch20 | `20-one-pipeline-two-profiles.svg` | shared pipeline + per-language data | a second language is data, not a branch | drawn | P1 | todo |
+| 18 | ch20 | `20-one-pipeline-two-profiles.svg` | loop + two profile cards | a second language arrives as a table row; the loop never learns its name | drawn | P1 | **done** |
 | 19 | ch21 | `21-repo-scoped-path.svg` | search path with the repo filter | the filter is on the path, not in the ranking | drawn | P1 | todo |
 | 20 | ch24 | `24-doctor-report-card.svg` | four rows against their bars | a tool that measures this machine, including where the bar is noise | gen M8 | P1 | todo |
 

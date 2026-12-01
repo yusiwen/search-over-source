@@ -48,3 +48,9 @@ name = "23-stranger-sequence"
 kind = "stranger-sequence"
 milestone = "M8"
 chapter = "ch23"
+
+[[figure]]
+name = "14-two-stage-funnel"
+kind = "funnel"
+milestone = "M5"
+chapter = "ch14"

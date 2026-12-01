@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 810 372" width="100%"
+  style="max-width:100%;height:auto"
+  role="img" aria-label="One parse-and-chunk loop above two language profiles: the loop asks the profile for node names, nested containers, member rules and comment position, so a second language arrives as a table row rather than as a branch inside the loop.">
+  <!-- numbers: none — the figure names fields, it does not measure them -->
+  <text class="fig-cap" x="24" y="26">A SECOND LANGUAGE IS DATA, NOT A BRANCH</text>
+  <text class="fig-s" x="24" y="46">the loop never learned what Go is; it asks the profile</text>
+  <text class="fig-t" x="24" y="76">the loop</text>
+  <rect class="fig-card" x="24" y="86" width="762" height="78" rx="2"/>
+  <text class="fig-s" x="40" y="106">1  walk the tree with the profile's query</text>
+  <text class="fig-s" x="40" y="126">2  keep the nodes it calls definitions</text>
+  <text class="fig-s" x="40" y="146">3  skip those nested in a container</text>
+  <text class="fig-s" x="404" y="106">4  extend the span over leading comments</text>
+  <text class="fig-s" x="404" y="126">5  emit a chunk with a symbol path</text>
+  <text class="fig-xs" x="404" y="146">not one branch names a language</text>
+  <line class="fig-grid" x1="405" y1="164" x2="405" y2="180"/>
+  <polyline class="fig-line-grey" points="400,175 405,182 410,175"/>
+  <line class="fig-grid" x1="200" y1="164" x2="200" y2="180"/>
+  <polyline class="fig-line-grey" points="195,175 200,182 205,175"/>
+  <rect class="fig-card" x="24" y="188" width="366" height="150" rx="2"/>
+  <rect class="fig-a-lex" x="24" y="188" width="3" height="150" rx="1"/>
+  <text class="fig-t" x="38" y="208">python</text>
+  <text class="fig-xs" x="38" y="222">the profile that came first</text>
+  <text class="fig-xs" x="38" y="242">function nodes</text>
+  <text class="fig-mono" x="132" y="242">function_definition</text>
+  <text class="fig-xs" x="38" y="261">class nodes</text>
+  <text class="fig-mono" x="132" y="261">class_definition</text>
+  <text class="fig-xs" x="38" y="280">members</text>
+  <text class="fig-mono" x="132" y="280">functions inside a class</text>
+  <text class="fig-xs" x="38" y="299">doc comments</text>
+  <text class="fig-mono" x="132" y="299">inside the body (docstring)</text>
+  <text class="fig-xs" x="38" y="318">decorators</text>
+  <text class="fig-mono" x="132" y="318">decorated_definition wrapper</text>
+  <rect class="fig-card" x="420" y="188" width="366" height="150" rx="2"/>
+  <rect class="fig-a-dense" x="420" y="188" width="3" height="150" rx="1"/>
+  <text class="fig-t" x="434" y="208">go</text>
+  <text class="fig-xs" x="434" y="222">added without touching the loop</text>
+  <text class="fig-xs" x="434" y="242">function nodes</text>
+  <text class="fig-mono" x="528" y="242">function_declaration, method_declaration</text>
+  <text class="fig-xs" x="434" y="261">class nodes</text>
+  <text class="fig-mono" x="528" y="261">type_declaration</text>
+  <text class="fig-xs" x="434" y="280">members</text>
+  <text class="fig-mono" x="528" y="280">none — methods are top-level</text>
+  <text class="fig-xs" x="434" y="299">doc comments</text>
+  <text class="fig-mono" x="528" y="299">above the node (// block)</text>
+  <text class="fig-xs" x="434" y="318">decorators</text>
+  <text class="fig-mono" x="528" y="318">none — receivers instead</text>
+  <text class="fig-xs" x="24" y="356">Adding Go changed this table. The two bugs it introduced were caught by instruments written for Python, pointed at a Go repository.</text>
+</svg>

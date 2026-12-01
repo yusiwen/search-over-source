@@ -618,6 +618,54 @@ def stranger_sequence(m: dict[str, Any]) -> str:
     return svg(height, label, body, provenance)
 
 
+# ── figure: the funnel — a perfect pool, an imperfect first slot (ch14) ───────────────────────────
+def funnel(m: dict[str, Any]) -> str:
+    """Where the answer is lost: in the pool, or in the ordering.
+
+    Three nested stages per pipeline — the top ten it retrieved, the top five it showed, the first one a caller
+    acts on. The structural prior fills the pool completely and still leaves three of seven rows out of the top
+    slot, which is the chapter's whole point: those are two different problems.
+    """
+    conditions = m["conditions"]
+    body: list[str] = []
+    body.append(text(MARGIN, 26, "THE POOL CAN BE COMPLETE WHILE THE TOP SLOT IS NOT", "fig-cap"))
+    body.append(text(MARGIN, 46, "where the answering chunk lands, on the seven held-out rows", "fig-s"))
+    body.append(rect(MARGIN, 62, WIDTH - 2 * MARGIN, 176, "fig-card"))
+
+    panels = [("fused", "fusion alone"), ("fused+structural", "fusion + structural prior")]
+    panel_x = [MARGIN + 16, MARGIN + 396]
+    panel_w = 360
+    stages = [("top 10", "hit_at_10", "fig-a-lex"), ("top 5", "hit_at_5", "fig-a-dense"), ("top 1", "hit_at_1", "fig-a-ok")]
+
+    for (key, title), px0 in zip(panels, panel_x):
+        holdout = conditions[key]["holdout"]
+        rows = int(holdout["rows"])
+        body.append(text(px0, 84, title, "fig-t"))
+        y = 100
+        for label, metric, cls in stages:
+            found = round(float(holdout[metric]) * rows)
+            width = (panel_w - 96) * (found / rows)
+            body.append(text(px0, y + 3, label, "fig-xs"))
+            body.append(rect(px0 + 52, y - 8, width, 15, cls))
+            body.append(text(px0 + 58 + width, y + 3, f"{found} of {rows}", "fig-xs"))
+            y += 26
+        body.append(text(px0, y + 10, f"answer in the top ten: {round(float(holdout['hit_at_10']) * rows)} of {rows}", "fig-xs"))
+        body.append(text(px0, y + 26, f"answer in the first slot: {round(float(holdout['hit_at_1']) * rows)} of {rows}", "fig-xs"))
+
+    body.append(text(MARGIN, 254, "The prior filled the pool and left the top slot wrong three times out of seven. A reranker does not fix a pool; it reorders one.", "fig-xs"))
+
+    height = 268
+    label = (
+        "Two funnels over seven held-out rows. Fusion alone retrieved the answering chunk in its top ten for six "
+        "rows and put it first for two. Adding the structural prior reached all seven rows in the pool and four in "
+        "the first slot, so the second stage is a separate problem: the answer can be present and still not first."
+    )
+    provenance = (
+        "benchmarks/2026-11-29-M5b-rerank.json — conditions[].holdout.hit_at_10/5/1 over 7 rows"
+    )
+    return svg(height, label, body, provenance)
+
+
 BUILDERS: dict[str, Any] = {
     "recall-latency": recall_latency,
     "two-clocks": two_clocks,
@@ -626,6 +674,7 @@ BUILDERS: dict[str, Any] = {
     "quality-latency": quality_latency,
     "rank-decay": rank_decay,
     "stranger-sequence": stranger_sequence,
+    "funnel": funnel,
 }
 
 

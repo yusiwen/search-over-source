@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 810 396" width="100%"
+  style="max-width:100%;height:auto"
+  role="img" aria-label="A question about redirects and the function that answers it share no word worth matching: the query says redirects and followed, the code says should_strip_auth and allow_redirects, so a lexical index scores noise while an embedding places the two texts together.">
+  <!-- numbers: none — no quantity is asserted in this figure -->
+  <text class="fig-cap" x="24" y="26">THE QUESTION AND THE ANSWER SHARE NO WORD</text>
+  <text class="fig-s" x="24" y="46">the same failure, seen from the two indexes</text>
+  <text class="fig-t" x="24" y="82">the query</text>
+  <text class="fig-xs" x="24" y="98">"how are redirects followed"</text>
+  <rect class="fig-card" x="24" y="108" width="172" height="24" rx="3"/>
+  <text class="fig-mono" x="38" y="124">how are redirects…</text>
+  <text class="fig-t" x="24" y="166">the answering chunk</text>
+  <text class="fig-mono" x="24" y="184">Session.resolve_redirects</text>
+  <text class="fig-mono" x="24" y="200">should_strip_auth</text>
+  <text class="fig-mono" x="24" y="216">allow_redirects=True</text>
+  <text class="fig-xs" x="24" y="234">def resolve_redirects(self, resp, ...)</text>
+  <text class="fig-xs" x="24" y="258">The query describes behaviour; the names describe mechanism.</text>
+  <text class="fig-xs" x="24" y="272">A string matcher can only see the names.</text>
+  <text class="fig-cap" x="404" y="82">LEXICAL</text>
+  <text class="fig-s" x="404" y="99">matches strings</text>
+  <rect class="fig-card" x="404" y="108" width="382" height="126" rx="2"/>
+  <text class="fig-s" x="418" y="128">terms from the query that appear in the corpus:</text>
+  <text class="fig-mono" x="418" y="146">how, are, redirects, followed</text>
+  <text class="fig-s" x="418" y="168">terms in the answering chunk:</text>
+  <text class="fig-mono" x="418" y="186">resolve, redirects, strip, auth, allow</text>
+  <text class="fig-xs" x="418" y="208">the only overlap is the plural of a word the code uses as a</text>
+  <text class="fig-xs" x="418" y="221">noun inside a parameter name — the rank that comes out is noise</text>
+  <text class="fig-cap" x="404" y="256">SEMANTIC</text>
+  <text class="fig-s" x="404" y="273">compares meaning</text>
+  <rect class="fig-card" x="404" y="282" width="382" height="52" rx="2"/>
+  <text class="fig-xs" x="418" y="298">the two texts land next to each other with no shared spelling</text>
+  <text class="fig-xs" x="418" y="311">and the index never has to agree on a word</text>
+  <text class="fig-xs" x="418" y="325">that is the whole of what "semantic" buys here</text>
+  <text class="fig-xs" x="24" y="348">The lexical index is not wrong: it finds the word you typed, and you typed a sentence about behaviour.</text>
+  <text class="fig-xs" x="24" y="362">Chapter 3 counted what that costs. This chapter adds a signal that compares meaning instead of spelling, and</text>
+  <text class="fig-xs" x="24" y="376">leaves the lexical layer untouched underneath it — the two layers answer different halves of the question.</text>
+</svg>

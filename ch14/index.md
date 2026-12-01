@@ -11,6 +11,11 @@ chapter is about why that is not a bug in the fusion, and what actually fixes it
 | hit@5 | is the answer somewhere in the five results I am looking at? | a human scanning a list |
 | MRR | how far down did I have to look? | a tool that acts on the *first* result |
 
+<figure class="book-figure">{{#include ../figures/14-two-stage-funnel.svg}}</figure>
+
+*Figure 14.1 — where the answer is lost: the pool can be complete while the first slot is still wrong three times
+in seven, which is why a reranker is a different stage and not a better combiner.*
+
 Both matter, and they can move in opposite directions. Reciprocal rank fusion moves them that way by
 construction: it rewards chunks that both rankers put in their top few, which is a proxy for "probably
 relevant" and a poor proxy for "the one you meant". Agreement is not correctness.

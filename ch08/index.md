@@ -10,6 +10,11 @@ question in English. That is not a ranking defect, it is a *translation* defect:
 "how does it decide whether to strip the authorization header on a redirect" and the function is called
 `should_strip_auth`. No amount of BM25 tuning bridges that, because BM25 matches strings.
 
+<figure class="book-figure">{{#include ../figures/08-vocabulary-gap.svg}}</figure>
+
+*Figure 8.1 — the question and the function that answers it share no word worth matching: the lexical index is not
+wrong, it is answering a different question.*
+
 The remedy is a signal that compares meaning rather than spelling:
 
 | signal | hit@5 | MRR |
