@@ -31,7 +31,19 @@ if [ ! -x "$BIN" ] || [ "$have" != "$VERSION" ]; then
   mkdir -p build/bin build/dl
   URL="https://github.com/rust-lang/mdBook/releases/download/v${VERSION}/mdbook-v${VERSION}-${TARGET}.tar.gz"
   echo "fetching mdbook v${VERSION} (${TARGET})" >&2
-  curl -fsSL "$URL" -o "build/dl/mdbook.tar.gz"
+  # Three attempts: a single TLS hiccup on a hosted runner turned the gate red once, and a gate that fails for a
+  # reason unrelated to the book teaches people to re-run it rather than read it.
+  for attempt in 1 2 3; do
+    if curl -fsSL --retry 2 --retry-delay 2 "$URL" -o "build/dl/mdbook.tar.gz"; then
+      break
+    fi
+    if [ "$attempt" = 3 ]; then
+      echo "could not download mdbook v${VERSION} after 3 attempts: $URL" >&2
+      exit 1
+    fi
+    echo "download failed (attempt $attempt), retrying in 3s" >&2
+    sleep 3
+  done
   tar -xzf "build/dl/mdbook.tar.gz" -C build/bin
   chmod +x "$BIN"
 fi
