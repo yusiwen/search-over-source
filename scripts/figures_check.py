@@ -149,6 +149,14 @@ def main(argv: list[str] | None = None) -> int:
         if svg.name not in used:
             problems.append(f"{svg}: exists but no chapter includes it")
 
+    # The appendix lists every figure; if it lists a different number than the build produced, one of them is stale.
+    index = staged / "appx" / "figures.md"
+    if index.exists():
+        listed = sum(1 for line in index.read_text(encoding="utf-8").splitlines() if line.startswith("| ") and not line.startswith("| # "))
+        built = len(list(staged_dir.glob("*.svg"))) if staged_dir.is_dir() else 0
+        if listed != built:
+            problems.append(f"{index}: lists {listed} figure(s) but the build produced {built}")
+
     for problem in problems:
         print(problem)
     if problems:

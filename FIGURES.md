@@ -65,6 +65,10 @@ decoration), ch27 (measurement hygiene, carried by the prose), ch28 (the ledger)
 6. digits are declared: generated figures name their benchmark, hand-authored ones say `<!-- numbers: definition -->`
    or `<!-- numbers: none -->` — a figure is a claim and obeys the rule the prose does.
 
+The appendix (`appx/figures.md`) is generated from the same chapter sources: a table of every figure, its claim and
+its provenance. It is the list a reader can scan, and the gate refuses it if its row count disagrees with the number
+of figures the build produced.
+
 Two more, learned while drawing these:
 
 - **a hand-authored SVG may not contain a blank line.** The include is an HTML

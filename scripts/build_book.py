@@ -31,6 +31,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 import facts  # noqa: E402
 import figures  # noqa: E402
+import figures_index  # noqa: E402
 import inject_output  # noqa: E402
 
 #: The reader-facing arc. One part per milestone, because that is what the book's evidence is organised around:
@@ -88,6 +89,10 @@ def summary(root: Path) -> str:
             path = chapters[name]
             lines.append(f"- [{heading(path)}]({name}/index.md)")
         lines.append("")
+    lines.append("# Appendix")
+    lines.append("")
+    lines.append("- [Figures](appx/figures.md)")
+    lines.append("")
     return "\n".join(lines).rstrip() + "\n"
 
 
@@ -140,12 +145,17 @@ def main(argv: list[str] | None = None) -> int:
         inject_output.load_payloads(root / "facts" / "benchmarks"), figures.load_specs(root), out / "figures"
     )
 
+    # The appendix is generated into the staging tree, not written by hand: a hand-kept index of figures drifts the
+    # first time someone inserts one in the middle of a chapter, and the drift is invisible until a reader sees it.
+    _, indexed = figures_index.write(root, out)
+
     (out / "SUMMARY.md").write_text(summary(root), encoding="utf-8")
     parts = len(PARTS)
     print(f"staged {copied} chapter(s) in {parts} part(s) -> {out}")
     print(f"benchmarks: {sorted(benchmarks)}")
     if written:
         print(f"figures: {len(written)} generated ({', '.join(written)})")
+    print(f"appendix: {indexed} figure(s) listed in appx/figures.md")
     return 0
 
 

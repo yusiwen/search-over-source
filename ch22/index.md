@@ -5,6 +5,8 @@ the milestone that finally measured them, and the two that came back red.
 
 ## 22.1 The table
 
+<!-- table: argument — every cell that holds a number is a benchmark placeholder; the prose in the cells is the argument, which is why this table is not in facts/tables.toml -->
+
 | row | bar | measured | verdict |
 |---|---|---|---|
 | second language | parses and chunks with the same instrument | Go coverage {{bench:M7#go_chunked_ratio}}, boundaries clean, hit@5 {{bench:M7#hit_at_5.go_bm25}} | green |
@@ -19,6 +21,14 @@ the milestone that finally measured them, and the two that came back red.
 | stability | versioned JSON, documented exit codes | `schema_version` {{bench:M7#schema_version}}, codes 0/1/2 | green |
 
 {{bench:M7#slo_green}} green, {{bench:M7#slo_red}} red.
+
+This table is the one in the book that stays hand-written, and the reason is in the cells rather than in spite of
+them. The other two tables are data — a corpus comparison and an `ef` sweep — so they live in `facts/tables.toml` and
+are rendered from benchmarks, where a wrong number fails the build. Here the *shape* is the argument: a bar, what was
+measured against it, and a verdict that had to be decided by a person. Moving it into a data file would not make it
+more verifiable; it would move the reasoning somewhere the reader cannot see it. What the rule does still enforce is
+that no numeral is typed: every number in the table is a benchmark placeholder, and the lint refuses the page if
+one stops being one.
 
 ## 22.2 The two reds, and why they are the right two
 

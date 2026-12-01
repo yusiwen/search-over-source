@@ -12,6 +12,7 @@ Usage: python scripts/probe_links.py --src build/src [--site-url /search-over-so
 from __future__ import annotations
 
 import argparse
+import posixpath
 import re
 import sys
 from pathlib import Path
@@ -40,7 +41,10 @@ def check(src: Path, site_url: str) -> list[str]:
                     target = target[len(site_url) :] if site_url else target.lstrip("/")
                     resolved = target
                 else:
-                    resolved = (rel.parent / target).as_posix()
+                    # Normalise: a page below the chapters (appx/figures.md) links up and over, and `appx/../ch13/x.md`
+                    # is the same file as `ch13/x.md` — the probe compared the un-normalised string and called it
+                    # broken. Every earlier page sat one level deep, so the case never came up.
+                    resolved = posixpath.normpath((rel.parent / target).as_posix())
                 resolved = resolved.replace("./", "")
                 candidates = {resolved, resolved + ".md", resolved + "/index.md"}
                 if Path(resolved).suffix == ".md":

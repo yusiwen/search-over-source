@@ -67,6 +67,7 @@ degenerate model that scored *worse than fusion*.
 Twenty-six rows and six free parameters is not a fitting problem, it is a noise problem. So the model
 shape became a **prior** and only one scalar is measured:
 
+<!-- numbers: definition — the six structural weights the model was fitted with, not a measurement -->
 ```
 score = 1/(1+rank) + λ · ( symbol −0.6·test_path +0.25·definition +0.2·path −0.3·doc −0.1·length )
         └─ stage 1 ─┘     └───────────────────── fixed shape ─────────────────────┘    └ λ ┘

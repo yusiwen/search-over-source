@@ -82,13 +82,14 @@ making the metric better.**
 What the engine actually emits at M1, and what every later milestone is compared against:
 
 ```
-golden set: 32 rows, k=10
-  bm25: hit@1 0.188  hit@5 0.406  hit@10 0.438  mrr 0.282
-  rg  : found 1.000  hit@5 0.063  mrr 0.080   (unranked: ~66 files listed per query)
-  misses by group: wrong-document 12 | right-file-wrong-region 4 | other 2
+golden set: {{bench:M1#rows}} rows, k=10
+  bm25: hit@1 {{bench:M1#hit_at_1.bm25}}  hit@5 {{bench:M1#hit_at_5.bm25}}  mrr {{bench:M1#mrr.bm25}}
+  rg  : found {{bench:M1#found_rate.rg}}  hit@5 {{bench:M1#hit_at_5.rg}}  mrr {{bench:M1#mrr.rg}}   (unranked: ~{{bench:M1#mean_files_listed.rg}} files per query)
+  misses by group: see Figure 3.1 — the distribution is the second line of the report
 ```
 
-Two lines instead of one, and the second line is the one that names the next milestone. This is the
+Two lines instead of one, and the second is the one that names the next milestone — a score to compare, and a
+distribution to decide. This is the
 shape every chapter from here on uses: a score to compare, a distribution to decide.
 
 ## 3.6 The one thing to remember

@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "milestone": "M8d",
+  "date": "2026-12-01",
+  "tool": {
+    "name": "stope",
+    "version": "0.9.0"
+  },
+  "corpus": {
+    "name": "requests+gin",
+    "requests": "3c7baaa",
+    "gin": "eb4d4b5",
+    "files": 213,
+    "repos": 2
+  },
+  "host": {
+    "cpu": "aarch64",
+    "python": "3.14.10",
+    "note": "single machine, also running other work during the run"
+  },
+  "metrics": {
+    "files": 213,
+    "chunks": 4046,
+    "chunks_class": 269,
+    "chunks_function": 2165,
+    "chunks_module": 1612,
+    "disk_mb": 14.4,
+    "bytes_per_chunk": 3722.4,
+    "p50_ms": 28.04,
+    "p95_ms": 56.05,
+    "projected_ms": 560.5,
+    "bar_ms": 300,
+    "chars_per_s": 16797.0,
+    "dense_chunks": 4046,
+    "dense_ratio": 1.0,
+    "deferred_dense_chunks": 0,
+    "deferred_pending": 4046,
+    "deferred_p50_ms": 0.56,
+    "deferred_p95_ms": 1.36,
+    "deferred_projected_ms": 13.6,
+    "deferred_chars_per_s": 17420.0,
+    "deferred_minutes_to_finish": 2.0,
+    "doctor_rows": 4,
+    "verdict_attention": 1
+  },
+  "gate": {
+    "assertion": "doctor reports this machine on a real index, and says what its projections are built on",
+    "threshold": "four rows printed with their bars, a verdict derived from them, and no row quoted without its measurement basis",
+    "status": "pass"
+  },
+  "limitations": {
+    "spread": "the same machine and corpus read p95 30.97 ms on 2026-11-30 and 56.05 ms here; the run-to-run spread is larger than the margin to the bar (G6), so the latency row is an opinion about the machine at that minute, not a property of the tool",
+    "single_host": "one aarch64 host, other work running concurrently"
+  },
+  "index_schema_version": 5,
+  "supersedes": null,
+  "extras": {
+    "finished_index": {
+      "db": "/tmp/tworepo.db",
+      "command": "stope doctor --db /tmp/tworepo.db"
+    },
+    "deferred_index": {
+      "db": "/tmp/deferred.db",
+      "command": "stope doctor --db /tmp/deferred.db"
+    },
+    "chunk_mix": {
+      "class": 269,
+      "function": 2165,
+      "module": 1612
+    }
+  }
+}

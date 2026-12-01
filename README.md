@@ -48,6 +48,10 @@ bash scripts/verify_book.sh          # the gate: lint, facts, build, page count,
 bash scripts/mdbook.sh serve --open  # live preview at http://localhost:3000
 ```
 
+Every figure is also listed, with the claim it carries and the benchmark it was built from, in the generated
+appendix at `appx/figures.md` — produced by `scripts/figures_index.py` from the chapters themselves, so it cannot
+disagree with them about how many figures there are.
+
 Figures are inline SVG included from `figures/` (hand-authored) or generated into it from the benchmark files
 (`facts/figures.toml` + `scripts/figures.py`), so a picture cannot quote a number the evidence does not have.
 `FIGURES.md` carries the plan and the status — 22 figures, all drawn — and `figures/README.md` the conventions.

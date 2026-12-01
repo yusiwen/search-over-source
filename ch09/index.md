@@ -73,6 +73,7 @@ gained, `union_ratio` {{bench:M3#union_ratio}}.
 
 `--explain` on a fused hit prints the two ranks that produced its score:
 
+<!-- numbers: recorded — `stope find --explain` on the M3 index, verbatim; the rrf is printed by the tool, not computed here -->
 ```
 2. src/requests/sessions.py:557-653  score=0.0159  [Session.request]
    bm25_rank=4 dense_rank=3 rrf=0.0159 weights(bm25=0.4, dense=0.6)

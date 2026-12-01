@@ -50,6 +50,7 @@ the red row is a projection inside the band where runs disagree, and the tool sa
 
 On a finished index of two repositories (213 files, 4,046 chunks):
 
+<!-- numbers: recorded — `stope doctor` on the two-repository index, run of 2026-11-30. A re-run of the same command on the same corpus on 2026-12-01 read p95 56.05 ms, not 30.97; see benchmarks/2026-12-01-M8d-doctor.json -->
 ```
   index      213 files, 4046 chunks, repos gin, requests  schema 5
   on disk    14.4 MB  (3722 bytes/chunk)
@@ -66,6 +67,7 @@ On a finished index of two repositories (213 files, 4,046 chunks):
 
 And on a freshly deferred index, the report is a *state*, not an error:
 
+<!-- numbers: recorded — `stope doctor` on a deferred index of the same two repositories, run of 2026-11-30 -->
 ```
   [RED] dense signal               0/2312 chunks (0%) -> `stope embed` finishes 2312 pending chunk(s)
   [ok ] query latency at 1M chunks p95 8.69 ms here -> 86.9 ms projected
@@ -73,6 +75,11 @@ And on a freshly deferred index, the report is a *state*, not an error:
   [ok ] embedding throughput       16,257 chars/s, 1 min to finish this index
   verdict: attention
 ```
+
+Both blocks are quoted from runs, not from memory. The same command on the same corpus, a day later, read
+{{bench:M8d#p95_ms}} ms — nearly twice the number in the block above, and a spread larger than the whole margin to
+the bar. That is gap G6 in the ledger, and it is why the latency row is an opinion about the machine at that minute
+rather than a property of the tool.
 
 The second report is the interesting one. It says the index is structurally clean, that the dense signal is
 absent rather than broken, how long finishing it will take *at this machine's measured rate*, and that the

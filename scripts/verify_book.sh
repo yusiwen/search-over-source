@@ -70,7 +70,9 @@ echo "pin holds ($(bash scripts/mdbook.sh --version))"
 echo
 echo "== 3. every chapter is a real page, not a stub the build invented =="
 pages=$(find book -name index.html -not -path 'book/index.html' | wc -l | tr -d ' ')
-staged=$(find build/src -name '*.md' ! -name 'SUMMARY.md' | wc -l | tr -d ' ')
+# Compare like with like: mdBook renders `x/index.md` as `x/index.html`, and the generated appendix as
+# `appx/figures.html`. Counting every staged markdown against every index.html compared two different sets.
+staged=$(find build/src -name 'index.md' | wc -l | tr -d ' ')
 echo "pages built: $pages (staged markdown pages: $staged, source pages: $PAGES)"
 if [ "$pages" -ne "$staged" ] || [ "$staged" -ne "$PAGES" ]; then
   echo "FAIL: page counts disagree (book / staged / source) — a page is missing from SUMMARY.md or from the stage" >&2
