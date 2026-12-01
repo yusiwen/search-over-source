@@ -268,31 +268,37 @@ def ceiling(m: dict[str, Any]) -> str:
 
     The union bar is the argument. It is not a property of the combiner — it is the size of the pool the combiner
     was given, so no weighting of it can pass that line, and the dashed bar that sticks out past it is the target
-    that was written before the signals were measured.
+    that was written before the signals were measured. The annotation for the ceiling sits in a reserved strip at
+    the top of the card: at the bottom of the plot it would be drawn over the very bar it explains.
     """
     rows = int(m["rows"])
     dense = round(float(m["hit_at_5.dense"]) * rows)
     bm25 = round(float(m["hit_at_5.bm25"]) * rows)
     union = int(m["hit_at_5.union"])
     achieved = round(float(m["hit_at_5.fused"]) * rows)
+    target = dense + 5
 
     body: list[str] = []
     body.append(text(MARGIN, 26, "THE CEILING IS THE POOL, NOT THE COMBINER", "fig-cap"))
     body.append(text(MARGIN, 46, f"{rows} queries, top five from each signal, one corpus", "fig-s"))
 
-    body.append(rect(MARGIN, 62, WIDTH - 2 * MARGIN, 150, "fig-card"))
-    x0, x1 = MARGIN + 132, WIDTH - MARGIN - 96
+    card_y, card_h = 56, 150
+    body.append(rect(MARGIN, card_y, WIDTH - 2 * MARGIN, card_h, "fig-card"))
+    x0, x1 = MARGIN + 132, WIDTH - MARGIN - 130
     scale_max = max(union, dense, achieved) + 4
 
     def px(value: float) -> float:
         return x0 + (x1 - x0) * value / scale_max
 
+    ceiling_line = line(px(union), card_y + 4, px(union), card_y + card_h - 6, "fig-axis", "4 3")
+    body.append(text(px(union) + 8, card_y + 15, f"union {union} — the ceiling", "fig-xs"))
+
     bars = [
-        (f"bm25 alone", bm25, "fig-a-muted", f"{bm25} of {rows}"),
-        (f"dense alone", dense, "fig-a-lex", f"{dense} of {rows}"),
-        (f"fused, measured", achieved, "fig-a-dense", f"{achieved} of {rows}"),
+        ("bm25 alone", bm25, "fig-a-muted", f"{bm25} of {rows}"),
+        ("dense alone", dense, "fig-a-lex", f"{dense} of {rows}"),
+        ("fused, measured", achieved, "fig-a-dense", f"{achieved} of {rows}"),
     ]
-    y = 82
+    y = card_y + 32
     for label, value, cls, note in bars:
         body.append(text(MARGIN + 14, y, label, "fig-s"))
         body.append(rect(x0, y - 9, px(value) - x0, 16, cls))
@@ -300,28 +306,22 @@ def ceiling(m: dict[str, Any]) -> str:
         y += 30
 
     body.append(text(MARGIN + 14, y, "asked for", "fig-s"))
-    target = dense + 5
     body.append(rect(x0, y - 9, px(target) - x0, 16, "fig-a-cost"))
-    # The value goes inside the bar: at this scale the target and the union sit eight pixels apart, and two labels
-    # to the right of them overlap.
-    body.append(text(px(target) - 8, y + 1, f"dense + 5 = {target}", "fig-xs", "end"))
-
-    line_y = 62 + 150 - 26
-    body.append(line(px(union), 70, px(union), 62 + 150 - 8, "fig-axis", "4 3"))
-    body.append(text(px(union) + 8, line_y, f"union {union}", "fig-t"))
-    body.append(text(px(union) + 8, line_y + 13, "ceiling for any fusion", "fig-xs"))
+    body.append(text(x0 + 10, y + 1, f"dense + 5 = {target}", "fig-xs"))
+    # Drawn last so it stays visible across the bar that overshoots it.
+    body.append(ceiling_line)
 
     body.append(
-        text(MARGIN, 240, f"The target sat {target - union} queries above the ceiling: it asked for queries that neither signal can retrieve at all.", "fig-xs")
+        text(MARGIN, 224, f"The target sat {target - union} queries above the ceiling: it asked for queries that neither signal can retrieve at all.", "fig-xs")
     )
-    body.append(text(MARGIN, 256, "The measured {0} leaves one more query — the one both signals missed — on the table.".format(achieved), "fig-xs"))
+    body.append(text(MARGIN, 238, f"The measured {achieved} leaves one more query — the one both signals missed — on the table.", "fig-xs"))
 
-    height = 272
+    height = 254
     label = (
-        f"Four bars over {rows} queries. bm25 alone found {bm25}, the dense signal {dense}, and their union - every "
-        f"query at least one of them retrieved in its top five - is {union}, which is the ceiling for any fusion of "
-        f"those two lists. The measured fusion found {achieved}. The dashed target of {target} sits above the ceiling, "
-        f"so it was unreachable by construction, not by tuning."
+        f"Four bars over {rows} queries. bm25 alone found {bm25}, the dense signal {dense}, and their union — every "
+        f"query at least one of them retrieved in its top five — is {union}, the ceiling for any fusion of those two "
+        f"lists. The measured fusion found {achieved}. The asked-for target of {target} sits above the ceiling, so it "
+        f"was unreachable by construction, not by tuning."
     )
     provenance = (
         f"benchmarks/2026-11-29-M3-fusion.json — rows={rows}, hit_at_5.bm25={m['hit_at_5.bm25']}, "

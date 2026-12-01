@@ -1,6 +1,6 @@
 # Figure plan
 
-> **Status**: 6 of 21 drawn — ch04, ch10 ×2, ch11, ch16, ch25, ch26. This file is repository material, not book content: it never
+> **Status**: 7 of 21 drawn — ch04, ch10 ×2, ch11, ch16, ch25, ch26 (7 files, 7 of the 21 rows). This file is repository material, not book content: it never
 > appears in the built site.
 >
 > **Rule**: a figure must be cheaper to author than the paragraph it replaces, and must carry a claim the prose
