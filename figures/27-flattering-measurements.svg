@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 810 320" width="100%"
+  style="max-width:100%;height:auto"
+  role="img" aria-label="Three ways a recall number flatters itself: measuring on the set the index was tuned on, searching with the answer set to one so every miss disappears, and reporting the best point of a curve as if it were the default; beside each is the measurement that survives the objection.">
+  <!-- numbers: none — the figure names the traps, it does not measure them -->
+  <text class="fig-cap" x="24" y="26">THREE WAYS TO FLATTER A RECALL NUMBER</text>
+  <text class="fig-s" x="24" y="46">each one is a choice that looks like a detail</text>
+  <text class="fig-t" x="24" y="82">measured on the set it was tuned on</text>
+  <text class="fig-xs" x="24" y="100">the number is a fit, not an estimate</text>
+  <rect class="fig-card" x="24" y="110" width="238" height="88" rx="2"/>
+  <text class="fig-xs" x="38" y="130">tuning and scoring read the same rows</text>
+  <text class="fig-xs" x="38" y="146">so every choice is partly made of the test</text>
+  <text class="fig-xs" x="38" y="168">survives it: hold rows out, choose once,</text>
+  <text class="fig-xs" x="38" y="184">score the held-out set and say how small it is</text>
+  <text class="fig-t" x="286" y="82">searched with the answer set to one</text>
+  <text class="fig-xs" x="286" y="100">every miss becomes a smaller miss</text>
+  <rect class="fig-card" x="286" y="110" width="238" height="88" rx="2"/>
+  <text class="fig-xs" x="300" y="130">one gold chunk per query hides the case</text>
+  <text class="fig-xs" x="300" y="146">where a second correct chunk exists</text>
+  <text class="fig-xs" x="300" y="168">survives it: measure recall over the set of</text>
+  <text class="fig-xs" x="300" y="184">chunks that would all answer the question</text>
+  <text class="fig-t" x="548" y="82">reporting the best point of a curve</text>
+  <text class="fig-xs" x="548" y="100">the default is not the point you drew</text>
+  <rect class="fig-card" x="548" y="110" width="238" height="88" rx="2"/>
+  <text class="fig-xs" x="562" y="130">a sweep has a winner by construction;</text>
+  <text class="fig-xs" x="562" y="146">the shipped setting is one point of it</text>
+  <text class="fig-xs" x="562" y="168">survives it: publish the whole curve, then</text>
+  <text class="fig-xs" x="562" y="184">say which point ships and why</text>
+  <text class="fig-xs" x="24" y="226">None of the three is dishonest on its own. Each is a detail that is easy to leave out of a method section and impossible to</text>
+  <text class="fig-xs" x="24" y="240">recover from the number — which is why this chapter reports the curve, the split, and the size of the held-out set together.</text>
+  <rect class="fig-card" x="24" y="256" width="762" height="46" rx="2"/>
+  <text class="fig-xs" x="40" y="276">The check that actually matters: measure recall against the exact sweep, on data the choice never saw, and state the bar</text>
+  <text class="fig-xs" x="40" y="292">the number has to clear — then let a batch of runs land on both sides of it rather than one lucky one.</text>
+</svg>

@@ -60,6 +60,11 @@ nothing, and no score would have moved.
 > For every parsed file, the chunks' line spans must not overlap, and every line not covered by a chunk
 > must be blank.
 
+<figure class="book-figure">{{#include ../figures/06-boundary-holes.svg}}</figure>
+
+*Figure 6.1 — the two ways a span can be wrong, and why neither shows up in a query: a hole is unreachable text, an
+overlap is text counted twice.*
+
 Overlap means text is counted twice. A hole means text is unreachable. Running that check on the
 reference corpus (36 Python files) produced exactly two holes, both real, both fixed:
 

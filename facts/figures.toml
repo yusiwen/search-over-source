@@ -67,3 +67,21 @@ name = "13-keystroke-cost"
 kind = "keystroke-cost"
 milestone = "M4"
 chapter = "ch13"
+
+[[figure]]
+name = "03-miss-taxonomy"
+kind = "miss-taxonomy"
+milestone = "M1"
+chapter = "ch03"
+
+[[figure]]
+name = "15-lambda-plateau"
+kind = "lambda-curve"
+milestone = "M5"
+chapter = "ch15"
+
+[[figure]]
+name = "18-two-clocks"
+kind = "cold-vs-resident"
+milestone = "M6"
+chapter = "ch18"

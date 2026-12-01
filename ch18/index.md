@@ -24,6 +24,11 @@ one. It simply stops paying a fixed cost per query that the CLI design made unav
 > Latency work usually goes wrong by optimising the part you measured and ignoring the part the user feels.
 > The fix here was not a faster model, a smaller model, or a cache. It was a process that stays alive.
 
+<figure class="book-figure">{{#include ../figures/18-two-clocks.svg}}</figure>
+
+*Figure 18.1 — the same queries through two process shapes: the cold path's floor is per call, the resident path's is
+per query, and the search code is the same in both.*
+
 ## 18.2 What a long-running process has to survive
 
 A function that runs for 50 ms can afford to crash. A process that an agent keeps open for an hour cannot,

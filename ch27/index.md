@@ -31,6 +31,10 @@ Every recall figure here is `|ANN top-10 ∩ exact top-10| / 10` against a full 
 query vector in the same process. If the exact sweep is wrong, everything is wrong — but it is at least the same
 definition the default path uses, which is the definition a user's answer comes from.
 
+<figure class="book-figure">{{#include ../figures/27-flattering-measurements.svg}}</figure>
+
+*Figure 27.1 — three choices that flatter a recall number, each with the measurement that survives the objection.*
+
 ## 27.2 What the numbers look like when you pay attention
 
 The recall curve is the interesting artefact, not the single value at the gate's `ef`:

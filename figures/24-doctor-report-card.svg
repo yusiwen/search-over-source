@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 810 348" width="100%"
+  style="max-width:100%;height:auto"
+  role="img" aria-label="The doctor's report card: four acceptance rows, each with what it measured, the bar it is compared against and a verdict, with the latency row marked red because the projection sits inside the twenty percent band where runs disagree; below them the verdict line the tool prints.">
+  <!-- numbers: none — the rows name what is measured; the numbers live in the chapter's benchmark placeholders -->
+  <text class="fig-cap" x="24" y="26">A REPORT CARD, NOT A LOG</text>
+  <text class="fig-s" x="24" y="46">four rows, each measured on this machine, each compared with a bar from the charter</text>
+  <rect class="fig-card" x="24" y="62" width="762" height="196" rx="2"/>
+  <rect class="fig-a-ok" x="40" y="79" width="3" height="34" rx="1"/>
+  <text class="fig-s" x="54" y="92">index integrity</text>
+  <text class="fig-xs" x="54" y="107">clean</text>
+  <text class="fig-xs" x="470" y="92">bar: no corruption</text>
+  <text class="fig-t" x="700" y="92">ok</text>
+  <rect class="fig-a-ok" x="40" y="126" width="3" height="34" rx="1"/>
+  <text class="fig-s" x="54" y="139">dense signal</text>
+  <text class="fig-xs" x="54" y="154">every chunk has a vector</text>
+  <text class="fig-xs" x="470" y="139">bar: complete for fused search</text>
+  <text class="fig-t" x="700" y="139">ok</text>
+  <rect class="fig-a-cost" x="40" y="173" width="3" height="34" rx="1"/>
+  <text class="fig-s" x="54" y="186">query latency, projected to 1M</text>
+  <text class="fig-xs" x="54" y="201">p95 here, scaled by chunk count</text>
+  <text class="fig-xs" x="470" y="186">bar: under 300 ms</text>
+  <text class="fig-t" x="700" y="186">RED</text>
+  <rect class="fig-a-ok" x="40" y="220" width="3" height="34" rx="1"/>
+  <text class="fig-s" x="54" y="233">embedding throughput</text>
+  <text class="fig-xs" x="54" y="248">characters per second</text>
+  <text class="fig-xs" x="470" y="233">bar: informational</text>
+  <text class="fig-t" x="700" y="233">ok</text>
+  <line class="fig-grid" x1="40" y1="264" x2="770" y2="264"/>
+  <text class="fig-xs" x="40" y="286">The red row is not a failure: its projection sits inside the twenty percent band where repeated runs disagree, so it is reported as "at the limit".</text>
+  <text class="fig-xs" x="40" y="300">A single run would have called it a pass. The tool says so in the row, instead of leaving the reader to discover it later.</text>
+  <rect class="fig-card" x="24" y="314" width="762" height="22" rx="2"/>
+  <text class="fig-xs" x="40" y="329">verdict: attention — printed last, and derived from the rows above rather than typed by hand</text>
+</svg>

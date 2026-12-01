@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 810 300" width="100%"
+  style="max-width:100%;height:auto"
+  role="img" aria-label="Two chunk spans over one file: the first pair leaves a hole of unassigned lines between them so a query in that gap can never match, and the second pair overlaps so the same code is counted and ranked twice; boundary integrity is the check that looks for both in the index.">
+  <!-- numbers: definition — the line edges belong to the diagram, not to a measurement -->
+  <text class="fig-cap" x="24" y="26">TWO WAYS A SPAN IS WRONG</text>
+  <text class="fig-s" x="24" y="46">one file, two chunk sets, the same file twice</text>
+  <text class="fig-t" x="24" y="84">a hole</text>
+  <text class="fig-xs" x="24" y="100">no chunk contains these lines</text>
+  <rect class="fig-card" x="24" y="112" width="330" height="168" rx="2"/>
+  <rect class="fig-a-lex" x="40" y="130" width="298" height="26" rx="2"/>
+  <text class="fig-xs" x="48" y="147">chunk A — lines 10 to 34</text>
+  <rect class="fig-a-lex" x="40" y="176" width="298" height="26" rx="2"/>
+  <text class="fig-xs" x="48" y="193">chunk B — lines 42 to 70</text>
+  <rect class="fig-a-cost" x="40" y="164" width="298" height="6" rx="1"/>
+  <text class="fig-xs" x="40" y="222">lines 35 to 41 belong to no chunk</text>
+  <text class="fig-xs" x="40" y="238">a query answered only there returns nothing,</text>
+  <text class="fig-xs" x="40" y="252">and no ranking change can recover it</text>
+  <text class="fig-mono" x="40" y="270">gaps = spans ∪ − [0, lines)</text>
+  <text class="fig-t" x="404" y="84">an overlap</text>
+  <text class="fig-xs" x="404" y="100">two chunks contain the same lines</text>
+  <rect class="fig-card" x="404" y="112" width="330" height="168" rx="2"/>
+  <rect class="fig-a-lex" x="420" y="130" width="298" height="26" rx="2"/>
+  <text class="fig-xs" x="428" y="147">chunk A — lines 10 to 44</text>
+  <rect class="fig-a-lex" x="420" y="164" width="298" height="26" rx="2"/>
+  <text class="fig-xs" x="428" y="181">chunk B — lines 30 to 70</text>
+  <rect class="fig-a-cost" x="420" y="148" width="150" height="34" rx="1" fill-opacity=".18"/>
+  <text class="fig-xs" x="420" y="222">lines 30 to 44 are in both</text>
+  <text class="fig-xs" x="420" y="238">the same code is indexed twice and can take</text>
+  <text class="fig-xs" x="420" y="252">two slots of the five a reader is shown</text>
+  <text class="fig-mono" x="420" y="270">overlaps = pairs of spans that intersect</text>
+  <text class="fig-xs" x="24" y="294">Both are silent: the index still answers, the pages still build, and only a check that reads the spans themselves can see either one.</text>
+</svg>

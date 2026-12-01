@@ -90,6 +90,11 @@ The choice sits on the **edge** of its plateau, and that deserves a sentence rat
 at `3.0` the tune MRR is still rising while hit@5 has already fallen. "Maximise MRR" reads the same table
 and picks `3.0`; the rule refuses, which is the entire reason the rule is written down.
 
+<figure class="book-figure">{{#include ../figures/15-lambda-plateau.svg}}</figure>
+
+*Figure 15.1 — the prior's weight swept across the range it was allowed: hit@5 rises once and then sits flat, MRR
+keeps climbing, so the exact weight matters far less than being anywhere inside the band.*
+
 ## 15.4 The floor: what it actually bought
 
 An earlier model in this milestone — the six-weight version — lost a query out of the top five, because a

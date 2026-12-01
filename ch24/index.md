@@ -41,6 +41,11 @@ measured honestly and means nothing, because the sweep it times is doing less wo
 arrive. Doctor flags the row: *measured with the dense signal incomplete, so the sweep is doing less work than
 it will.* Without that caveat the tool would flatter the machine precisely when the index is least useful.
 
+<figure class="book-figure">{{#include ../figures/24-doctor-report-card.svg}}</figure>
+
+*Figure 24.1 — the report card: every row carries what it measured, the bar it is compared against, and a verdict;
+the red row is a projection inside the band where runs disagree, and the tool says so rather than calling it a pass.*
+
 ## 24.3 What the output looks like
 
 On a finished index of two repositories (213 files, 4,046 chunks):

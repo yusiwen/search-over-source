@@ -18,8 +18,9 @@ the first five results. That sentence is useless on its own. The useful version 
 
 ## 3.2 The big group: the retriever is answering the manual
 
-Of the 32 questions, **17 put a documentation page first**, one put a test file first, and one put
-`HISTORY.md` first. Eighteen of thirty-two top results were not source code at all.
+Of the 32 questions, **17 put a documentation page first** and one a test file: eighteen of thirty-two
+top results were not source code at all. (The count is reproduced from the run's own miss list rather than
+remembered — Figure 3.1 is built from the same rows.)
 
 That is not a bug in BM25. It is BM25 doing exactly what it is told: count how often the query's words
 appear in each chunk, weight by rarity, normalise by length. `docs/user/advanced.rst` discusses
@@ -56,6 +57,11 @@ It is tempting to call this "chunking is bad" and move on. The precise statement
 
 Fixing it is not a tuning exercise. It requires knowing where functions begin and end, which is a
 parser, which is milestone M2.
+
+<figure class="book-figure">{{#include ../figures/03-miss-taxonomy.svg}}</figure>
+
+*Figure 3.1 — the misses of the window engine, split by what actually went wrong: one score added three
+different failures together, and each needs a different part of the system.*
 
 ## 3.4 Why not just score it better?
 

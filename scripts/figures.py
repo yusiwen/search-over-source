@@ -786,6 +786,186 @@ def keystroke_cost(m: dict[str, Any]) -> str:
     return svg(height, label, body, provenance)
 
 
+# ── figure: one score, three failures (ch03) ─────────────────────────────────────────────────────
+def miss_taxonomy(m: dict[str, Any]) -> str:
+    """The misses of the window engine, split by what actually went wrong, each with the signal it needs.
+
+    Every count is computed from `golden_detail` — a miss is a row whose recorded rank is missing or beyond five,
+    and the three groups are decided by where its first result came from and whether that path is the expected one.
+    The point of the figure is that one score added these three groups together.
+    """
+    detail = m["golden_detail"]
+    rows = detail if isinstance(detail, list) else detail["bm25"]
+    misses = [row for row in rows if row["rank"] is None or int(row["rank"]) > 5]
+
+    docs, wrong_region, elsewhere = [], [], []
+    for row in misses:
+        first = row["top1"]
+        if first.startswith("docs/"):
+            docs.append(row)
+        elif first.split(":")[0] == row["expected"].split(":")[0]:
+            wrong_region.append(row)
+        else:
+            elsewhere.append(row)
+
+    groups = [
+        ("the manual answered", len(docs), "fig-a-cost", "the scorer has no opinion about kinds", "a signal that reads code as code"),
+        ("right file, wrong region", len(wrong_region), "fig-a-lex", "the window cut the function in two", "symbol boundaries"),
+        ("another file entirely", len(elsewhere), "fig-a-muted", "the words are not in the code", "a signal that compares meaning"),
+    ]
+    total = len(misses)
+
+    body: list[str] = []
+    body.append(text(MARGIN, 26, "ONE SCORE, THREE FAILURES", "fig-cap"))
+    body.append(text(MARGIN, 46, f"{total} of {len(rows)} questions missed the top five, in three different ways", "fig-s"))
+    body.append(rect(MARGIN, 62, WIDTH - 2 * MARGIN, 190, "fig-card"))
+
+    x0, x1 = MARGIN + 236, WIDTH - MARGIN - 24
+    y = 90
+    for label, count, cls, why, fix in groups:
+        body.append(text(MARGIN + 16, y + 2, label, "fig-t"))
+        body.append(text(MARGIN + 16, y + 17, f"{count} of {total}", "fig-xs"))
+        width = (x1 - x0) * count / total
+        body.append(rect(x0, y - 10, max(width, 2), 22, cls))
+        body.append(text(x0 + width + 8, y + 4, f"{count}", "fig-s"))
+        body.append(text(x0, y + 32, f"{why} — so the fix is {fix}", "fig-xs"))
+        y += 60
+
+    body.append(
+        text(MARGIN, 272, "The window engine's single hit@5 number added these together. Each group needs a different part of the system, which is why no amount of tuning one scorer moved it.", "fig-xs")
+    )
+
+    height = 286
+    label = (
+        f"Of {len(rows)} questions, {total} put no correct chunk in the top five. {len(docs)} of those were answered by "
+        f"a documentation page, {len(wrong_region)} landed in the right file but the wrong part of it, and "
+        f"{len(elsewhere)} were answered by another source file. The three need different signals: a distinction "
+        f"between prose and code, symbol boundaries, and a comparison of meaning."
+    )
+    provenance = (
+        f"benchmarks/{m.source} — golden_detail over {len(rows)} rows: misses = rank null or > 5; "
+        f"groups by the top1 path (docs/ vs the expected file vs another file)"
+    )
+    return svg(height, label, body, provenance)
+
+
+# ── figure: one scalar against six fitted weights (ch15) ─────────────────────────────────────────
+def lambda_curve(m: dict[str, Any]) -> str:
+    """The prior's strength swept over the range it was allowed to take, on both metrics."""
+    curve = m["strength_curve"]
+    # No fallback: if the benchmark stops recording the choice, the figure must fail rather than draw a guess.
+    chosen = float(m["strength.chosen"])
+    body: list[str] = []
+    body.append(text(MARGIN, 26, "ONE SCALAR, AND WHERE IT STOPS MATTERING", "fig-cap"))
+    body.append(text(MARGIN, 46, "the structural prior's weight against hit@5 and MRR", "fig-s"))
+    body.append(rect(MARGIN, 62, WIDTH - 2 * MARGIN, 168, "fig-card"))
+
+    plot_x, plot_y = MARGIN + 48, 88
+    plot_w, plot_h = WIDTH - 2 * MARGIN - 96, 104
+    lo_y, hi_y = 0.50, 0.98
+
+    def px(value: float) -> float:
+        return plot_x + plot_w * value / 3.0
+
+    def py(value: float) -> float:
+        return plot_y + plot_h * (1 - (value - lo_y) / (hi_y - lo_y))
+
+    body.append(line(plot_x, plot_y + plot_h, plot_x + plot_w, plot_y + plot_h, "fig-axis"))
+    body.append(line(plot_x, plot_y, plot_x, plot_y + plot_h, "fig-axis"))
+    for tick in (0.0, 0.5, 1.0, 1.5, 2.0, 3.0):
+        body.append(line(px(tick), plot_y + plot_h, px(tick), plot_y + plot_h + 4, "fig-axis"))
+        body.append(text(px(tick), plot_y + plot_h + 16, f"{tick:g}", "fig-xs", "middle"))
+    body.append(text(px(3.0) + 8, plot_y + plot_h + 16, "lambda", "fig-xs"))
+    for tick in (0.6, 0.8):
+        body.append(text(plot_x - 6, py(tick) + 3, f"{tick:.1f}", "fig-xs", "end"))
+
+    for key, cls, dot_cls, offset in (("hit_at_5", "fig-line-grey", "fig-dot-lex", -5), ("mrr", "fig-line-dense", "fig-dot-dense", 4)):
+        points = " ".join(f"{px(float(p['strength'])):.1f},{py(float(p[key])):.1f}" for p in curve)
+        body.append(f'  <polyline class="{cls}" points="{points}"/>')
+        for point in curve:
+            body.append(dot(px(float(point["strength"])), py(float(point[key])), dot_cls, 2.6))
+        last = curve[-1]
+        body.append(text(px(float(last["strength"])) + 8, py(float(last[key])) + offset, key.replace("hit_at_5", "hit@5").replace("mrr", "MRR"), "fig-xs"))
+
+    body.append(line(px(chosen), plot_y, px(chosen), plot_y + plot_h, "fig-axis", "3 3"))
+    body.append(text(px(chosen) + 5, plot_y + 10, f"chosen: lambda = {chosen:g}", "fig-xs"))
+
+    body.append(
+        text(MARGIN, 246, "hit@5 jumps once and then sits flat across the middle of the sweep; MRR keeps climbing to the right edge. The choice is safe because the flat part is wide.", "fig-xs")
+    )
+
+    height = 260
+    label = (
+        "hit@5 and MRR against the weight of the structural prior. hit@5 rises once at a quarter of a unit and stays "
+        "flat through most of the sweep, while MRR keeps improving towards the right edge, so the exact weight matters "
+        "less than being anywhere inside that band."
+    )
+    provenance = (
+        f"benchmarks/{m.source} — extras.strength_curve ({len(curve)} points), strength.best={chosen}"
+    )
+    return svg(height, label, body, provenance)
+
+
+# ── figure: the same query, two process shapes (ch18) ────────────────────────────────────────────
+def cold_vs_resident(m: dict[str, Any]) -> str:
+    """p50 and p95 for the same twenty queries, through a cold process and through a resident one."""
+    cli_p50, cli_p95 = float(m["cli_p50_ms"]), float(m["cli_p95_ms"])
+    mcp_p50, mcp_p95 = float(m["mcp_p50_ms"]), float(m["mcp_p95_ms"])
+    ratio = cli_p95 / mcp_p95
+
+    body: list[str] = []
+    body.append(text(MARGIN, 26, "THE SAME QUERY, TWO PROCESS SHAPES", "fig-cap"))
+    body.append(text(MARGIN, 46, f"{int(m['queries'])} queries, p50 and p95, milliseconds", "fig-s"))
+    body.append(rect(MARGIN, 62, WIDTH - 2 * MARGIN, 168, "fig-card"))
+
+    body.append(rect(MARGIN + 24, 78, 12, 12, "fig-a-cost", 2))
+    body.append(text(MARGIN + 42, 88, "cold process", "fig-xs"))
+    body.append(rect(MARGIN + 140, 78, 12, 12, "fig-a-dense", 2))
+    body.append(text(MARGIN + 158, 88, "resident process", "fig-xs"))
+
+    # Bars stop well short of the right edge: the value labels and the ratio both need a fixed column, and at this
+    # scale the longest bar would otherwise run underneath them.
+    x0, x1 = MARGIN + 24, MARGIN + 466
+    label_x = x1 + 12
+    peak = max(cli_p95, cli_p50, mcp_p95, mcp_p50)
+
+    groups = [
+        ("a process per query", (("p50", cli_p50, "fig-a-muted"), ("p95", cli_p95, "fig-a-cost"))),
+        ("one process, many queries", (("p50", mcp_p50, "fig-a-muted"), ("p95", mcp_p95, "fig-a-dense"))),
+    ]
+    y = 112
+    for label, pairs in groups:
+        body.append(text(MARGIN + 24, y + 4, label, "fig-s"))
+        for offset, (name, value, cls) in enumerate(pairs):
+            width = (x1 - x0) * value / peak
+            body.append(rect(x0, y + 12 + offset * 24, max(width, 2), 18, cls))
+            body.append(text(label_x, y + 25 + offset * 24, f"{name} {value:.0f} ms", "fig-xs"))
+        y += 64
+
+    body.append(text(label_x + 128, 132, f"{ratio:.1f}× on p95", "fig-t"))
+    body.append(text(label_x + 128, 148, "almost all of it", "fig-xs"))
+    body.append(text(label_x + 128, 161, "is the process", "fig-xs"))
+
+    body.append(
+        text(MARGIN, 250, "The search is the same code in both rows. What the cold path pays before the query starts — interpreter, imports, a model — is what the difference is made of.", "fig-xs")
+    )
+    body.append(
+        text(MARGIN, 264, "That is why the agent surface is a resident process with a tool schema, and not the CLI called in a loop: the CLI's floor is per call, not per query.", "fig-xs")
+    )
+
+    height = 280
+    label = (
+        f"The same {int(m['queries'])} queries through two process shapes. A process per query costs "
+        f"{cli_p95:.0f} ms at p95; one resident process costs {mcp_p95:.0f} ms, about {ratio:.0f} times less, and "
+        f"the search code is identical in both — the difference is what a cold process pays before the query begins."
+    )
+    provenance = (
+        f"benchmarks/{m.source} — cli_p50_ms={cli_p50}, cli_p95_ms={cli_p95}, mcp_p50_ms={mcp_p50}, "
+        f"mcp_p95_ms={mcp_p95} over {int(m['queries'])} queries"
+    )
+    return svg(height, label, body, provenance)
+
+
 BUILDERS: dict[str, Any] = {
     "recall-latency": recall_latency,
     "two-clocks": two_clocks,
@@ -797,6 +977,9 @@ BUILDERS: dict[str, Any] = {
     "funnel": funnel,
     "m1-vs-m2": m1_vs_m2,
     "keystroke-cost": keystroke_cost,
+    "miss-taxonomy": miss_taxonomy,
+    "lambda-curve": lambda_curve,
+    "cold-vs-resident": cold_vs_resident,
 }
 
 
