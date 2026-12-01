@@ -24,6 +24,12 @@ At a million vectors the ordering reverses, and it reverses by three orders of m
 
 <!-- facts: ef-curve -->
 
+<figure class="book-figure">{{#include ../figures/26-recall-latency.svg}}</figure>
+
+*Figure 26.1 — the trade at both sizes: at four thousand chunks the graph index is slower and slightly less
+accurate, which is why the default stayed exact; at a million vectors it answers in under half a millisecond with
+recall above the gate's bar.*
+
 Against a {{bench:M9#ann_p95_ms_1m}} ms measurement and a 300 ms bar. The row that chapter 22 could only
 project as "somewhere between 350 and 550" is now a measurement two and a half orders of magnitude under it,
 with the recall cost stated next to it.

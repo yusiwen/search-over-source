@@ -21,6 +21,10 @@ smart-punctuation = false
 # against the wrong prefix. Do not set `cname`: a CNAME file here would claim the apex domain.
 site-url = "/search-over-source/"
 
+# Figures are inline SVG included from figures/; this is the only stylesheet they need. It lives beside book.toml
+# (not inside src) so it cannot be part of the staged tree, and mdBook copies it into the site itself.
+additional-css = ["css/figures.css"]
+
 [output.html.search]
 limit-results = 30
 expand = true

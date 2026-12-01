@@ -1,0 +1,59 @@
+/* Figures.
+ *
+ * The vocabulary is deliberately small: a figure that needs a new class is usually a figure that needs a table.
+ * Every colour except the accents comes from the theme, so a figure reads correctly in all four mdBook themes. The
+ * accents are literals because they carry meaning (measured / estimated / rejected) and must look the same in
+ * every theme; each clears 3:1 against both card fills.
+ *
+ * Figures are inline SVG included from figures/, never <img>: CSS custom properties do not cross an image
+ * boundary, so an <img> would arrive unthemed.
+ */
+
+.book-figure {
+  margin: 1.6rem 0 1.9rem;
+  padding: 0;
+  overflow-x: auto;
+}
+
+.book-figure svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 810px;
+}
+
+/* Caption: the italic line a chapter writes after the include. */
+.book-figure + p em,
+.book-figure + em {
+  display: block;
+  font-size: 0.86em;
+  opacity: 0.78;
+  margin-top: -0.9rem;
+  margin-bottom: 1.6rem;
+}
+
+/* ── the class vocabulary inside an SVG ─────────────────────────────────────────────── */
+.fig-cap  { fill: var(--fg, #24292e); font-size: 11px; letter-spacing: .1em; opacity: .9; }
+.fig-t    { fill: var(--fg, #24292e); font-size: 12.5px; }
+.fig-s    { fill: var(--fg, #24292e); font-size: 11.5px; opacity: .92; }
+.fig-n    { fill: var(--fg, #24292e); font-size: 12px; font-variant-numeric: tabular-nums; }
+.fig-xs   { fill: var(--fg, #24292e); font-size: 10px; opacity: .8; }
+
+.fig-card  { fill: var(--quote-bg, #f0f2f5); stroke: var(--quote-border, #d0d7de); stroke-width: .8; }
+.fig-frame { fill: none; stroke: var(--quote-border, #d0d7de); stroke-width: .8; }
+.fig-grid  { stroke: var(--quote-border, #d0d7de); stroke-width: .6; opacity: .55; }
+.fig-axis  { stroke: var(--fg, #24292e); stroke-width: .9; opacity: .55; }
+
+/* Accents named for what they assert, not for their hue. */
+.fig-a-lex   { fill: #4d86b8; fill-opacity: .55; stroke: #35668f; stroke-width: .8; }
+.fig-a-dense { fill: #3f7f76; fill-opacity: .55; stroke: #2f6159; stroke-width: .8; }
+.fig-a-cost  { fill: #b85c4d; fill-opacity: .5;  stroke: #8e4335; stroke-width: .8; }
+.fig-a-ok    { fill: #4f7a3a; fill-opacity: .55; stroke: #3c5f2b; stroke-width: .8; }
+.fig-a-muted { fill: var(--fg, #24292e); fill-opacity: .1; stroke: var(--quote-border, #d0d7de); stroke-width: .8; }
+
+.fig-line-lex   { stroke: #35668f; stroke-width: 2; fill: none; }
+.fig-line-dense { stroke: #2f6159; stroke-width: 2; fill: none; }
+.fig-line-grey  { stroke: var(--fg, #24292e); stroke-width: 1.2; opacity: .5; fill: none; }
+.fig-dot-lex    { fill: #35668f; }
+.fig-dot-dense  { fill: #2f6159; }
+.fig-dot-cost   { fill: #8e4335; }

@@ -16,6 +16,11 @@ combination of some subset; the arguments between them are arguments about which
 | **Semantic** | embeddings over natural-language descriptions of code | conceptual questions, cross-language recall | exact identifiers, rare tokens, freshness |
 | **Agentic** | the model itself issuing more searches, reading files, following references | multi-hop questions, verification | cost, latency, non-determinism |
 
+<figure class="book-figure">{{#include ../figures/04-four-signals.svg}}</figure>
+
+*Figure 4.1 — four signals, one ranking: each answers a question the others cannot, and each is paid for at a
+different time.*
+
 The M1 engine has exactly one of the four. That is why its failure profile looks the way it does: the
 alternatives to lexical matching were never available to it.
 

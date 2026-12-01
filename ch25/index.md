@@ -14,6 +14,12 @@ A repository has two readiness times, and a tool can only promise them separatel
 | **searchable** (lexical index, chunk boundaries, FTS) | {{bench:M8#index_lexical_ms}} ms | seconds |
 | **dense-ready** (every chunk has a vector) | {{bench:M8#embed_s}} s | {{bench:M7#embed_time_10k_files_min}} minutes |
 
+<figure class="book-figure">{{#include ../figures/25-two-clocks.svg}}</figure>
+
+*Figure 25.1 — one indexing run on a logarithmic time axis: the query answers in a fraction of a millisecond, the
+lexical index is complete at about a tenth of a second, and the vectors arrive tens of seconds later in bounded
+batches that an interruption cannot corrupt.*
+
 Four orders of magnitude apart is not a tuning problem, it is a different kind of wait. A tool that reports a
 single "index ready" flag has to choose which of those to lie about: either it blocks for the long one (and
 looks broken), or it claims readiness after the short one (and silently degrades quality). This milestone

@@ -48,6 +48,10 @@ bash scripts/verify_book.sh          # the gate: lint, facts, build, page count,
 bash scripts/mdbook.sh serve --open  # live preview at http://localhost:3000
 ```
 
+Figures are inline SVG included from `figures/` (hand-authored) or generated into it from the benchmark files
+(`facts/figures.toml` + `scripts/figures.py`), so a picture cannot quote a number the evidence does not have.
+`FIGURES.md` carries the plan — twenty figures, three drawn — and `figures/README.md` the conventions.
+
 mdBook is pinned in `.mdbook-version` and fetched by `scripts/mdbook.sh`; `book/` and `build/` are untracked. CI
 runs the same `verify_book.sh` before it publishes, so "green locally" and "green in CI" are one gate rather than
 two that can drift apart.

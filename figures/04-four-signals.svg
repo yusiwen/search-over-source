@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 810 286" width="100%"
+  style="max-width:100%;height:auto"
+  role="img" aria-label="Four signals feed one ranking: lexical finds words that are written, structural finds the symbol a question names, semantic finds code that never uses the query's words, and the agent supplies the reformulation; each is paid for at a different time, and all four are combined by rank position rather than by score.">
+  <!-- numbers: none — this figure carries structure, not measurement -->
+  <text class="fig-cap" x="24" y="26">FOUR SIGNALS, ONE RANKING</text>
+  <text class="fig-s" x="24" y="46">each answers a question the others cannot, and each is paid for at a different time</text>
+  <rect class="fig-card" x="24" y="66" width="183" height="104" rx="2"/>
+  <text class="fig-t" x="36" y="86">lexical</text>
+  <text class="fig-s" x="36" y="105">"where is this word"</text>
+  <text class="fig-xs" x="36" y="121">exact, explainable,</text>
+  <text class="fig-xs" x="36" y="134">blind to synonyms</text>
+  <text class="fig-xs" x="36" y="157">paid: per query, in full</text>
+  <rect class="fig-card" x="217" y="66" width="183" height="104" rx="2"/>
+  <text class="fig-t" x="229" y="86">structural</text>
+  <text class="fig-s" x="229" y="105">"which symbol is this"</text>
+  <text class="fig-xs" x="229" y="121">whole functions, real</text>
+  <text class="fig-xs" x="229" y="134">boundaries, no fragments</text>
+  <text class="fig-xs" x="229" y="157">paid: once, at index time</text>
+  <rect class="fig-card" x="410" y="66" width="183" height="104" rx="2"/>
+  <text class="fig-t" x="422" y="86">semantic</text>
+  <text class="fig-s" x="422" y="105">"what does this do"</text>
+  <text class="fig-xs" x="422" y="121">finds code that never uses</text>
+  <text class="fig-xs" x="422" y="134">the query's words</text>
+  <text class="fig-xs" x="422" y="157">paid: minutes, once, offline</text>
+  <rect class="fig-card" x="603" y="66" width="183" height="104" rx="2"/>
+  <text class="fig-t" x="615" y="86">agentic</text>
+  <text class="fig-s" x="615" y="105">"here is what I meant"</text>
+  <text class="fig-xs" x="615" y="121">the caller reformulates, and</text>
+  <text class="fig-xs" x="615" y="134">reads the miss list back</text>
+  <text class="fig-xs" x="615" y="157">paid: a turn, not a token</text>
+  <line class="fig-grid" x1="115" y1="170" x2="115" y2="186"/>
+  <line class="fig-grid" x1="308" y1="170" x2="308" y2="186"/>
+  <line class="fig-grid" x1="501" y1="170" x2="501" y2="186"/>
+  <line class="fig-grid" x1="694" y1="170" x2="694" y2="186"/>
+  <line class="fig-grid" x1="115" y1="186" x2="700" y2="186"/>
+  <line class="fig-grid" x1="405" y1="186" x2="405" y2="200"/>
+  <polyline class="fig-line-grey" points="399,195 405,202 411,195"/>
+  <rect class="fig-card" x="24" y="206" width="762" height="38" rx="2"/>
+  <rect class="fig-a-lex" x="24" y="206" width="4" height="38" rx="1"/>
+  <text class="fig-t" x="38" y="222">one ranking</text>
+  <text class="fig-xs" x="38" y="236">RRF over rank positions — scores from different scales cannot be added — then a structural prior over the top of it</text>
+  <text class="fig-xs" x="24" y="264">The order is not arbitrary: the cheap signal narrows the pool, the expensive one only ever sees what survived it.</text>
+  <text class="fig-xs" x="24" y="278">Adding a signal is only worth it if the miss list says the old ones were structurally unable to find the answer.</text>
+</svg>

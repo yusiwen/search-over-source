@@ -129,7 +129,11 @@ if [ "$title_count" -lt "$PAGES" ]; then
 fi
 
 echo
-echo "== 9. the landing page and the table of contents list the same parts =="
+echo "== 9. figures: included, captioned, numbered in reading order, self-contained, numbers declared =="
+python3 scripts/figures_check.py --root . --staged build/src
+
+echo
+echo "== 10. the landing page and the table of contents list the same parts =="
 # The home page carries its own Part table, which is prose (the second column is the question each part answers, not
 # the part title, so it cannot be generated from PARTS). Prose that duplicates a list drifts, so the numerals are
 # compared: add a part in the summary and forget the landing page, and this fails instead of shipping a stale map.

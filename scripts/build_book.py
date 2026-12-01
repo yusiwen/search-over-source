@@ -30,6 +30,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import facts  # noqa: E402
+import figures  # noqa: E402
 import inject_output  # noqa: E402
 
 #: The reader-facing arc. One part per milestone, because that is what the book's evidence is organised around:
@@ -128,10 +129,21 @@ def main(argv: list[str] | None = None) -> int:
         target.write_text(text, encoding="utf-8")
         copied += 1
 
+    # Figures: the hand-authored ones are copied, the generated ones are built from the benchmarks. Both land in
+    # build/src/figures/ because chapter includes resolve relative to the including file (chNN/index.md -> ../figures).
+    hand = root / "figures"
+    if hand.is_dir():
+        (out / "figures").mkdir(parents=True, exist_ok=True)
+        for asset in sorted(hand.glob("*.svg")):
+            shutil.copy2(asset, out / "figures" / asset.name)
+    written = figures.render_all(benchmarks, figures.load_specs(root), out / "figures")
+
     (out / "SUMMARY.md").write_text(summary(root), encoding="utf-8")
     parts = len(PARTS)
     print(f"staged {copied} chapter(s) in {parts} part(s) -> {out}")
     print(f"benchmarks: {sorted(benchmarks)}")
+    if written:
+        print(f"figures: {len(written)} generated ({', '.join(written)})")
     return 0
 
 

@@ -1,0 +1,66 @@
+# Figure plan
+
+> **Status**: 3 of 20 drawn — ch04, ch25, ch26. This file is repository material, not book content: it never
+> appears in the built site.
+>
+> **Rule**: a figure must be cheaper to author than the paragraph it replaces, and must carry a claim the prose
+> cannot make as quickly. A diagram nobody remembers is a table.
+
+Two kinds, and the difference decides who writes it:
+
+| kind | where it lives | for claims that are | gate |
+|---|---|---|---|
+| **hand-authored** | `figures/NN-slug.svg`, committed | structural (four signals, a chunker cutting a function in half) | `scripts/figures_check.py` |
+| **generated** | `facts/figures.toml` + `scripts/figures.py`, built into `build/src/figures/` | measurements (a recall/latency trade, two clocks) | same, plus provenance comments |
+
+A generated figure exists so that a picture cannot disagree with a number: the axes are computed from the
+benchmark file, and a metric that disappears fails the build instead of drawing a zero.
+
+## The twenty
+
+**P0** — the chapter's argument does not stand without it. **P1** — added when the chapter is revised.
+
+| # | Ch | File | Shape | Claim | Src | Pri | Status |
+|---|---|---|---|---|---|---|---|
+| 1 | ch04 | `04-four-signals.svg` | four cards → one bar | each signal answers a question the others cannot, and each is paid for at a different time | drawn | P0 | **done** |
+| 2 | ch05 | `05-window-vs-symbol.svg` | two panels, same file | a fixed window cuts a function in half; a symbol-aligned span does not | drawn | P0 | todo |
+| 3 | ch08 | `08-vocabulary-gap.svg` | embedding space + two queries | when the words are not in the code, lexical returns nothing and dense returns neighbours | drawn | P0 | todo |
+| 4 | ch09 | `09-rrf-two-lists.svg` | two lists → ranks → merged | fusion uses rank positions because two score scales cannot be added | drawn | P0 | todo |
+| 5 | ch10 | `10-alpha-plateau.svg` | hit@5 against α | the "+5 points from fusion" target was arithmetically unreachable; the plateau is the truth | gen `weight_curve_full` | P0 | todo |
+| 6 | ch11 | `11-identity-three-ways.svg` | insert 5 lines, three identities | a line-range identity invalidates the whole file on the most common edit | drawn | P0 | todo |
+| 7 | ch14 | `14-two-stage-funnel.svg` | pool → rerank → top slot | recall@10 and hit@1 are different questions; more fusion cannot fix the second | drawn | P0 | todo |
+| 8 | ch16 | `16-quality-vs-latency.svg` | scatter, one point per reranker | the cross-encoder is slower *and* worse here, not "stronger but dearer" | gen `conditions` | P0 | todo |
+| 9 | ch18 | `18-two-clocks.svg` | cold process vs resident | how much of the cold number is interpreter start rather than query cost | gen M6b | P0 | todo |
+| 10 | ch23 | `23-stranger-sequence.svg` | install → index → first result → vectors | the ten-minute bar was a sequencing problem, not a speed problem | gen M8 | P0 | todo |
+| 11 | ch25 | `25-two-clocks.svg` | log time axis + batch strip | searchable at a tenth of a second, dense tens of seconds later, resumable | gen M8 | P0 | **done** |
+| 12 | ch26 | `26-recall-latency.svg` | two panels: 4k bars, 1M curve | the graph index is slower at 4k and 3 orders faster at 1M, with its recall stated | gen M9 | P0 | **done** |
+| 13 | ch03 | `03-miss-taxonomy.svg` | 32 queries by failure mode | the score hides three different failures, and each maps to a missing signal | gen `misses` | P1 | todo |
+| 14 | ch06 | `06-boundary-holes.svg` | spans with a hole and an overlap | boundary integrity is a check, not an intention | drawn | P1 | todo |
+| 15 | ch07 | `07-m1-vs-m2.svg` | three metrics, two milestones | what the correctness layer bought, per metric | gen M1+M2 | P1 | todo |
+| 16 | ch13 | `13-keystroke-cost.svg` | incremental vs full rebuild | one keystroke re-embeds a fraction of the corpus | gen M4 | P1 | todo |
+| 17 | ch15 | `15-lambda-plateau.svg` | 7-point λ sweep + floor | one parameter and a prior beat six fitted weights | gen `strength_curve` | P1 | todo |
+| 18 | ch20 | `20-one-pipeline-two-profiles.svg` | shared pipeline + per-language data | a second language is data, not a branch | drawn | P1 | todo |
+| 19 | ch21 | `21-repo-scoped-path.svg` | search path with the repo filter | the filter is on the path, not in the ranking | drawn | P1 | todo |
+| 20 | ch24 | `24-doctor-report-card.svg` | four rows against their bars | a tool that measures this machine, including where the bar is noise | gen M8 | P1 | todo |
+
+### Chapters that get no figure
+
+ch01 (the sidebar is its map), ch02 (three sentences beat a drawing), ch12 (a property, stated once), ch17 (a
+tool list), ch19 (a five-step list), ch22 (**the acceptance table is the deliverable** — a figure beside it is
+decoration), ch27 (measurement hygiene, carried by the prose), ch28 (the ledger).
+
+## Rules that are enforced, not requested
+
+`scripts/figures_check.py`, run from `scripts/verify_book.sh` step 9:
+
+1. every include resolves and every figure file is used;
+2. a caption (`*Figure <ch>.<n> — …*`) follows within three lines, numbered sequentially per chapter;
+3. `role="img"` and an `aria-label` long enough to state the takeaway;
+4. `viewBox` at most 810 wide (the page scales to the column; a wider box shrinks the labels);
+5. no `<img>`, `<script>`, `<foreignObject>` or remote reference inside the SVG;
+6. digits are declared: generated figures name their benchmark, hand-authored ones say `<!-- numbers: definition -->`
+   or `<!-- numbers: none -->` — a figure is a claim and obeys the rule the prose does.
+
+One more, learned the hard way: **a hand-authored SVG may not contain a blank line.** The include is an HTML
+block, and a blank line ends it — the rest of the SVG then leaks into the page as text, and mdBook reports it as
+`unclosed HTML tag <svg>`. The gate checks for it because the failure is silent in a browser until you look.

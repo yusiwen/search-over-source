@@ -1,0 +1,20 @@
+# Figures whose geometry comes from a benchmark.
+#
+# A chapter includes the result by file: {{#include ../figures/<name>.svg}} — and the file is written into the
+# staging tree by scripts/figures.py, which reads this spec and the milestone's benchmark. Nothing here is drawn by
+# hand, and no number in a generated SVG is typed: if the benchmark moves, the picture moves.
+#
+# Hand-authored figures live in figures/*.svg and are copied through unchanged; they carry structural claims, not
+# measurements.
+
+[[figure]]
+name = "26-recall-latency"
+kind = "recall-latency"
+milestone = "M9"
+chapter = "ch26"
+
+[[figure]]
+name = "25-two-clocks"
+kind = "two-clocks"
+milestone = "M8"
+chapter = "ch25"

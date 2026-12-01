@@ -10,6 +10,7 @@ Rules:
 * heading lines are exempt (section numbers such as `## 3.2` are not claims);
 * a placeholder span (`{{bench:…}}`, `{{delta:…}}`) is exempt, a section reference such as `§7.3` is
   exempt, and so is anything inside an inline code span — `` `0.81` `` is an example, `0.81` is a claim;
+* a figure's own number (`Figure 26.1`) is a reference, not a claim — the same exemption `§26.2` gets;
 * a line may opt out with `<!-- fixed-number: reason -->` — for constants like "50% of the corpus".
 
 Usage: python scripts/lint_numbers.py [--root .]
@@ -25,6 +26,8 @@ DECIMAL = re.compile(r"(?<![\w.])\d+\.\d+(?![\w.])")
 INLINE_CODE = re.compile(r"`[^`]*`")
 PLACEHOLDER = re.compile(r"\{\{(?:bench|delta):[^}]+\}\}")
 SECTION_REF = re.compile(r"§\s*\d+(?:\.\d+)*")
+#: A figure's own number is a reference, exactly like a section number: `*Figure 26.1 — …*` is not a claim.
+FIGURE_REF = re.compile(r"\bFigure\s+\d+\.\d+")
 ANNOTATION = re.compile(r"<!--\s*fixed-number:\s*.+?-->")
 FENCE = re.compile(r"^\s*```")
 
@@ -40,7 +43,7 @@ def lint_file(path: Path) -> list[str]:
             continue
         # inline code is typesetting, not a claim: `12.4` as an example BM25 score is fine,
         # "hit@5 0.812" as prose is not. Placeholders and section refs are stripped for the same reason.
-        stripped = PLACEHOLDER.sub("", SECTION_REF.sub("", INLINE_CODE.sub("", line)))
+        stripped = PLACEHOLDER.sub("", FIGURE_REF.sub("", SECTION_REF.sub("", INLINE_CODE.sub("", line))))
         for match in DECIMAL.finditer(stripped):
             problems.append(f"{path}:{line_no}: bare decimal {match.group(0)!r} — use a {{bench:…}} placeholder")
     return problems
