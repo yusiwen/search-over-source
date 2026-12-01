@@ -48,6 +48,10 @@ Two properties fall out of this shape, and both are worth stating before any mea
   20 ms per candidate, a pool of 50 costs a second — which is fine for a nightly analysis and terrible for
   a keyboard-driven tool. The chapter that follows measures both.
 
+A third branch of this design space keeps the two towers apart and compares them at fine grain instead of adding a
+model that reads both: late interaction {{cite:colbert}}. It trades storage for the same kind of win, and it is the
+branch this book did not take.
+
 ## 14.4 What "better" has to mean here
 
 M5 was written down before it was run, with this bar: **MRR rises by at least five points over fusion,

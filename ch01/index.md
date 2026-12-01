@@ -24,7 +24,7 @@ care that the number went up for a reason.
 
 ## 1.3 The engine this book is about
 
-[`stope`](https://github.com/yusiwen/stope) — offline, one SQLite file, incremental, Apache-2.0. It is
+[`stope`](https://github.com/yusiwen/stope) — offline, one SQLite file {{cite:sqlite-fts5}}, incremental, Apache-2.0. It is
 small enough to read in an afternoon and real enough that the numbers in these chapters came out of it.
 Every chapter pins the commit it describes in `sync.toml`; every number is injected from the engine's own
 benchmark output.

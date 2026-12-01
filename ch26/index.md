@@ -8,7 +8,7 @@ has a number that has to be printed.
 ## 26.1 What the trade is
 
 An exact sweep compares the query against every vector: `N x 384` multiply-adds, no loss, no build step. An
-approximate index — HNSW here — builds a navigable graph and walks a small neighbourhood of it. Query cost
+approximate index — HNSW here {{cite:hnsw}} — builds a navigable graph and walks a small neighbourhood of it. Query cost
 becomes *logarithmic* in `N` instead of linear, at the price of sometimes missing true neighbours.
 
 Everything interesting follows from that "sometimes". At 4,046 chunks the measured difference is:
@@ -39,7 +39,8 @@ with the recall cost stated next to it.
 A latency row alone is trivially satisfiable: return nothing, or return the first ten rows of the table. A
 recall row alone is satisfied by the exact sweep. The pair is the only shape that says what an ANN index
 actually is — `faster, and here is what it misses` — and the gate requires both, at 1M **and** on the real
-corpus, plus a third check that is invisible in either: the golden set, scored both ways.
+corpus, plus a third check that is invisible in either: the golden set, scored both ways. The pairing itself is not our invention: reporting recall@k beside latency is
+what ANN-benchmarks made the standard shape for this question {{cite:ann-benchmarks}}.
 
 That third check is the one that decides whether the index may serve queries at all:
 

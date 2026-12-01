@@ -2,13 +2,16 @@
 
 Chapter 2 ended with a number that looked like a win: BM25 at {{bench:M1#hit_at_5.bm25}} against
 ripgrep's {{bench:M1#hit_at_5.rg}}. This chapter is about why that comparison, on its own, would be a
-lie — and about the diagnostic that turns a single score into a work queue.
+lie — and about the diagnostic that turns a single score into a work queue. Benchmarks for this task exist and disagree
+with each other {{cite:coir}}; importing a score from one of them would have measured that corpus rather than this
+one.
 
 ## 3.1 The score is a rumour; the miss list is evidence
 
 hit@5 = {{bench:M1#hit_at_5.bm25}} means 18 of the 32 questions did not have their answering span in
 the first five results. That sentence is useless on its own. The useful version comes from reading the
-18 misses and grouping them — which takes about fifteen minutes and decides the next two milestones.
+18 misses and grouping them — which takes about fifteen minutes and decides the next two milestones. The two measures themselves are textbook
+{{cite:manning-ir}}; the fifteen minutes are not.
 
 | Group | Count | What it means |
 |---|---:|---|

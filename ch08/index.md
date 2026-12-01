@@ -8,14 +8,14 @@ decides how much of the remaining failure is a *vocabulary* problem — and it t
 Chapter 3's diagnosis was that seventeen of thirty-two top hits were documentation pages answering the
 question in English. That is not a ranking defect, it is a *translation* defect: the question says
 "how does it decide whether to strip the authorization header on a redirect" and the function is called
-`should_strip_auth`. No amount of BM25 tuning bridges that, because BM25 matches strings.
+`should_strip_auth`. No amount of BM25 tuning bridges that, because BM25 matches strings {{cite:bm25-beyond}}.
 
 <figure class="book-figure">{{#include ../figures/08-vocabulary-gap.svg}}</figure>
 
 *Figure 8.1 — the question and the function that answers it share no word worth matching: the lexical index is not
 wrong, it is answering a different question.*
 
-The remedy is a signal that compares meaning rather than spelling:
+The remedy is a signal that compares meaning rather than spelling {{cite:dpr}}:
 
 <!-- facts: ch08-four-signals -->
 
@@ -24,9 +24,9 @@ thirteen misses of M2 became three: only `q16`, `q28`, `q29` survive.
 
 ## 8.2 What gets embedded matters more than which model
 
-The model is `BAAI/bge-small-en-v1.5` — 33M parameters, 384 dimensions, 65 MB of ONNX weights, chosen
-because it runs on a CPU without a GPU. A larger model would score better; it would also make this
-chapter about model shopping instead of about code search.
+The model is `BAAI/bge-small-en-v1.5` {{cite:cpack}} — 33M parameters, 384 dimensions, 65 MB of ONNX weights, chosen
+because it runs on a CPU without a GPU. A larger model would score better on a general embedding benchmark {{cite:mteb}}, where the tasks are not this
+one; it would also make this chapter about model shopping instead of about code search.
 
 The decision that mattered was not the model but the **text**:
 

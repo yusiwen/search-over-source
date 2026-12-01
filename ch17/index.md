@@ -6,7 +6,7 @@ protocol, which is small, but the surface, which is a design decision.
 
 ## 17.1 The protocol is the easy part
 
-Model Context Protocol over stdio is: JSON-RPC messages (version `2.0`), one per line, over stdin/stdout. A client
+Model Context Protocol {{cite:mcp}} over stdio is: JSON-RPC messages (version `2.0`), one per line, over stdin/stdout. A client
 sends `initialize`, hears back the version and the server's capabilities, sends `notifications/initialized`,
 then `tools/list`, then `tools/call`. That is the whole path an agent needs, and it is a few hundred lines
 to implement properly, including version negotiation and the error codes.

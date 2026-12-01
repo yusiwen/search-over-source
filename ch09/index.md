@@ -10,7 +10,7 @@ depends on corpus size, term statistics and the number of chunks. Cosine similar
 mapped into a common range, and the mapping is itself a parameter (min-max per query? per corpus?
 percentile?) that has to be re-derived whenever the data changes.
 
-Reciprocal rank fusion sidesteps the question by throwing the magnitudes away:
+Reciprocal rank fusion {{cite:cormack-rrf}} sidesteps the question by throwing the magnitudes away:
 
 ```
 score(chunk) = Σ_signals  w_signal / (k + rank_signal)

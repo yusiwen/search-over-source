@@ -42,7 +42,9 @@ chunk keeps the whole function and knows its name.*
 
 The third question is the one that pays. A chunk that knows it is the body of `Session.send` can be
 matched by its symbol path, cited as `Session.send`, expanded to its siblings, and deduplicated against
-another chunk of the same symbol. A window chunk can do none of that, no matter how good the scorer.
+another chunk of the same symbol. A window chunk can do none of that, no matter how good the scorer. That splitting on syntax is worth measuring
+rather than merely tidier is the claim {{cite:cast}} makes for retrieval over code; chapter 7 is where this book
+tests it for search.
 
 ## 5.3 The model we settled on
 

@@ -5,7 +5,9 @@ has no index to go stale, and every engineer already knows it. Any tool that ask
 answer a question grep cannot.
 
 This chapter is not an argument that grep is bad. It is an argument, with measurements, that grep
-answers a *different question* than the one people are usually asking.
+answers a *different question* than the one people are usually asking. What developers actually type has been studied {{cite:sadowski-2015}}, and
+the short version is that short keyword queries dominate — which is why the baseline here is the tool everyone
+already has.
 
 ## 2.1 What grep actually did on the corpus
 
@@ -14,7 +16,7 @@ worth indexing after the scanner removes binaries, keys and vendored trees. Smal
 about by hand, real enough that its structure is not a toy.
 
 We wrote 32 questions a colleague would actually ask, and for each one noted the file and the line span
-that answers it. Then we ran ripgrep, taking up to four content words per question:
+that answers it. Then we ran ripgrep {{cite:ripgrep}}, taking up to four content words per question:
 
 <!-- facts: ch02-found-rate -->
 

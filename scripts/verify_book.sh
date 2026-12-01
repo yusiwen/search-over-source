@@ -43,9 +43,11 @@ else
 fi
 
 echo
-echo "== 1. the source may not carry numbers or tables by hand =="
+echo "== 1. the source may not carry numbers, tables or citations by hand =="
 python3 scripts/lint_numbers.py --root .
 python3 scripts/facts.py --check --benchmarks "$BENCHMARKS"
+# A citation is a pointer, so it has to point somewhere real — and a reference nothing points at is decoration.
+python3 scripts/references.py --check
 
 echo
 echo "== 2. stage and build (any WARN is a real defect) =="

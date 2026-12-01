@@ -33,6 +33,7 @@ import facts  # noqa: E402
 import figures  # noqa: E402
 import figures_index  # noqa: E402
 import inject_output  # noqa: E402
+import references  # noqa: E402
 
 #: The reader-facing arc. One part per milestone, because that is what the book's evidence is organised around:
 #: each part is three chapters, one gate, one benchmark. ch01 states the scope rather than reporting a milestone, so
@@ -92,6 +93,7 @@ def summary(root: Path) -> str:
     lines.append("# Appendix")
     lines.append("")
     lines.append("- [Figures](appx/figures.md)")
+    lines.append("- [References](appx/references.md)")
     lines.append("")
     return "\n".join(lines).rstrip() + "\n"
 
@@ -111,6 +113,7 @@ def main(argv: list[str] | None = None) -> int:
 
     benchmarks = inject_output.load_benchmarks(Path(args.benchmarks))
     tables = facts.load_tables(root / "facts" / "tables.toml")
+    refs = references.load(root)
 
     copied = 0
     home = root / HOME / "index.md"
@@ -118,6 +121,7 @@ def main(argv: list[str] | None = None) -> int:
         text = home.read_text(encoding="utf-8")
         text = inject_output.render(text, benchmarks, str(home))
         text = facts.render_text(text, tables, benchmarks, str(home))
+        text = references.render_inline(text, refs, str(home))
         (out / HOME).mkdir(parents=True, exist_ok=True)
         (out / HOME / "index.md").write_text(text, encoding="utf-8")
         copied += 1
@@ -126,6 +130,7 @@ def main(argv: list[str] | None = None) -> int:
         text = chapter.read_text(encoding="utf-8")
         text = inject_output.render(text, benchmarks, str(chapter))
         text = facts.render_text(text, tables, benchmarks, str(chapter))
+        text = references.render_inline(text, refs, str(chapter))
         for asset in sorted(chapter.parent.glob("*")):
             if asset.is_file() and asset.suffix not in {".md", ".toml"}:
                 shutil.copy2(asset, out / chapter.parent.name / asset.name)
@@ -148,6 +153,7 @@ def main(argv: list[str] | None = None) -> int:
     # The appendix is generated into the staging tree, not written by hand: a hand-kept index of figures drifts the
     # first time someone inserts one in the middle of a chapter, and the drift is invisible until a reader sees it.
     _, indexed = figures_index.write(root, out)
+    _, cited = references.write(root, out)
 
     (out / "SUMMARY.md").write_text(summary(root), encoding="utf-8")
     parts = len(PARTS)
@@ -155,7 +161,7 @@ def main(argv: list[str] | None = None) -> int:
     print(f"benchmarks: {sorted(benchmarks)}")
     if written:
         print(f"figures: {len(written)} generated ({', '.join(written)})")
-    print(f"appendix: {indexed} figure(s) listed in appx/figures.md")
+    print(f"appendix: {indexed} figure(s) listed in appx/figures.md, {cited} reference(s) cited")
     return 0
 
 

@@ -1,7 +1,7 @@
 # 16. A reranker trained on the wrong domain
 
 The chapter before this one shipped a six-feature model with no download and no per-candidate inference.
-The obvious objection is that a real cross-encoder would do better. This chapter is the measurement, and
+The obvious objection is that a real cross-encoder would do better {{cite:monot5}}. This chapter is the measurement, and
 the measurement says no — for a reason worth more than the result.
 
 ## 16.1 The candidate

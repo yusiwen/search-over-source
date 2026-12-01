@@ -8,7 +8,8 @@ two ways it quietly broke instruments that had been correct for single repositor
 
 Every table so far assumed one root. `files.path` was `UNIQUE` — a decision that stops being true the moment
 two repositories both contain `src/adapters.py`, which is not a hypothetical: it is what happens when a
-project is split into services.
+project is split into services. Repository-level benchmarks score tools on exactly that adjacency {{cite:repobench}};
+what they do not say is what it costs to keep the index correct across it.
 
 Schema v5:
 

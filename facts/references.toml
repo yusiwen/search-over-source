@@ -1,0 +1,226 @@
+# What the book leans on that it did not measure.
+#
+# A chapter cites one of these with `{{cite:key}}`, which renders as a short name linking to the References page.
+# Two rules, enforced by `scripts/references.py --check`:
+#
+#   1. a key that is not defined here is a build failure — the same as a benchmark metric that does not exist;
+#   2. a reference that no chapter cites is a build failure — a bibliography nobody uses is decoration, and this book
+#      is a decision log, not a survey.
+#
+# `use` is the field that makes it a reference rather than a citation: what *this* book took from it. If the honest
+# answer is "nothing in particular", the entry should not be here.
+#
+# Everything below was checked against the publisher, arXiv or the project's own site before it was written down.
+
+[[reference]]
+key = "ripgrep"
+kind = "tool"
+short = "ripgrep"
+authors = "Gallant, A."
+year = 2024
+title = "ripgrep: recursively search directories for a regex pattern"
+url = "https://github.com/BurntSushi/ripgrep"
+use = "the baseline the whole book measures against: it is the tool a developer already has, and its behaviour on the golden set is the number chapter 3 has to beat"
+
+[[reference]]
+key = "sadowski-2015"
+kind = "paper"
+short = "Sadowski et al. 2015"
+authors = "Sadowski, C.; Stolee, K. T.; Elbaum, S."
+year = 2015
+title = "How Developers Search for Code: A Case Study"
+venue = "FSE '15"
+url = "https://research.google/pubs/how-developers-search-for-code-a-case-study/"
+use = "that the queries a developer types are prose, not identifiers — the premise chapter 2 spends its first pages establishing from our own golden set"
+
+[[reference]]
+key = "manning-ir"
+kind = "book"
+short = "Manning et al. 2008"
+authors = "Manning, C. D.; Raghavan, P.; Schütze, H."
+year = 2008
+title = "Introduction to Information Retrieval"
+venue = "Cambridge University Press"
+url = "https://nlp.stanford.edu/IR-book/"
+use = "hit@k and MRR as the two measures worth reporting, and the reason a single scalar hides the thing being measured"
+
+[[reference]]
+key = "coir"
+kind = "paper"
+short = "Li et al. 2024"
+authors = "Li, X.; Dong, K.; Lee, Y. Q.; Xia, W.; Zhang, H.; Dai, X.; Wang, Y.; Tang, R."
+year = 2024
+title = "CoIR: A Comprehensive Benchmark for Code Information Retrieval Models"
+url = "https://arxiv.org/abs/2407.02883"
+use = "evidence that code retrieval benchmarks disagree with each other, which is why chapter 3 builds a golden set from one corpus instead of importing a score"
+
+[[reference]]
+key = "repobench"
+kind = "paper"
+short = "Liu et al. 2024"
+authors = "Liu, T.; Xu, C.; McAuley, J."
+year = 2024
+title = "RepoBench: Benchmarking Repository-Level Code Auto-Completion Systems"
+venue = "ICLR 2024"
+url = "https://arxiv.org/abs/2306.03091"
+use = "that cross-file context is the thing repository-level tools are judged on — the premise behind chapter 21's second repository"
+
+[[reference]]
+key = "cast"
+kind = "paper"
+short = "Zhang et al. 2025"
+authors = "Zhang, Y.; Zhao, X.; Wang, Z. Z.; Yang, C.; Wei, J.; Wu, T."
+year = 2025
+title = "cAST: Enhancing Code Retrieval-Augmented Generation with Structural Chunking via Abstract Syntax Tree"
+url = "https://arxiv.org/abs/2506.15655"
+use = "that splitting on syntax rather than on lines is measurable, not merely tidier — the claim chapter 5 makes from one number"
+
+[[reference]]
+key = "tree-sitter"
+kind = "tool"
+short = "tree-sitter"
+authors = "Brunsfeld, M. and contributors"
+year = 2024
+title = "Tree-sitter: an incremental parsing system for programming tools"
+url = "https://tree-sitter.github.io/tree-sitter/"
+use = "the parser the chunker is built on; chapter 6's hard rule (query API only, never a full traversal) is a constraint on this library, not on parsing in general"
+
+[[reference]]
+key = "cormack-rrf"
+kind = "paper"
+short = "Cormack et al. 2009"
+authors = "Cormack, G. V.; Clarke, C. L. A.; Büttcher, S."
+year = 2009
+title = "Reciprocal Rank Fusion outperforms Condorcet and individual Rank Learning Methods"
+venue = "SIGIR '09"
+url = "https://dl.acm.org/doi/10.1145/1571941.1572114"
+use = "the fusion rule chapter 9 uses unchanged: ranks averaged with a damping constant, no training, no per-corpus tuning — which is the whole reason it was chosen over a learned combiner"
+
+[[reference]]
+key = "bm25-beyond"
+kind = "paper"
+short = "Robertson & Zaragoza 2009"
+authors = "Robertson, S.; Zaragoza, H."
+year = 2009
+title = "The Probabilistic Relevance Framework: BM25 and Beyond"
+venue = "Foundations and Trends in Information Retrieval 3(4)"
+url = "https://dl.acm.org/doi/10.1561/1500000019"
+use = "what the lexical half of chapter 8's baseline actually computes, and why its parameters were not tuned here"
+
+[[reference]]
+key = "sqlite-fts5"
+kind = "tool"
+short = "SQLite FTS5"
+authors = "SQLite project"
+year = 2024
+title = "SQLite FTS5 Extension"
+url = "https://sqlite.org/fts5.html"
+use = "the lexical index itself — bm25 ranking inside a single file, which is what makes chapter 23's install cheap enough to argue about"
+
+[[reference]]
+key = "dpr"
+kind = "paper"
+short = "Karpukhin et al. 2020"
+authors = "Karpukhin, V.; Oğuz, B.; Min, S.; Lewis, P.; Wu, L.; Edunov, S.; Chen, D.; Yih, W."
+year = 2020
+title = "Dense Passage Retrieval for Open-Domain Question Answering"
+venue = "EMNLP 2020"
+url = "https://arxiv.org/abs/2004.04906"
+use = "the bi-encoder that chapter 8's second signal is a small instance of; the point there is that a weaker member of the family can still move a fused ranking"
+
+[[reference]]
+key = "cpack"
+kind = "paper"
+short = "Xiao et al. 2024"
+authors = "Xiao, S.; Liu, Z.; Zhang, P.; Muennighoff, N."
+year = 2024
+title = "C-Pack: Packed Resources for General Chinese Embeddings"
+venue = "SIGIR 2024"
+url = "https://arxiv.org/abs/2309.07597"
+use = "the BGE family the embedding model comes from, and the reason its size was chosen against a two-minute budget rather than a leaderboard"
+
+[[reference]]
+key = "mteb"
+kind = "paper"
+short = "Muennighoff et al. 2023"
+authors = "Muennighoff, N.; Tazi, N.; Magne, L.; Reimers, N."
+year = 2023
+title = "MTEB: Massive Text Embedding Benchmark"
+venue = "EACL 2023"
+url = "https://arxiv.org/abs/2210.07316"
+use = "why a model's rank on a general benchmark was not used to choose one here: the tasks in it are not the task in this book"
+
+[[reference]]
+key = "colbert"
+kind = "paper"
+short = "Khattab & Zaharia 2020"
+authors = "Khattab, O.; Zaharia, M."
+year = 2020
+title = "ColBERT: Efficient and Effective Passage Search via Contextualized Late Interaction over BERT"
+venue = "SIGIR 2020"
+url = "https://arxiv.org/abs/2004.12832"
+use = "the expensive alternative to chapter 14's reranker; late interaction is what we decided not to pay for"
+
+[[reference]]
+key = "monot5"
+kind = "paper"
+short = "Nogueira et al. 2020"
+authors = "Nogueira, R.; Jiang, Z.; Pradeep, R.; Lin, J."
+year = 2020
+title = "Document Ranking with a Pretrained Sequence-to-Sequence Model"
+url = "https://arxiv.org/abs/2003.06713"
+use = "the cross-encoder family chapter 14 measures and rejects on latency; the rejection is a cost claim, not a quality one"
+
+[[reference]]
+key = "mcp"
+kind = "spec"
+short = "MCP Specification"
+authors = "Anthropic and contributors"
+year = 2024
+title = "Model Context Protocol Specification, 2024-11-05"
+url = "https://modelcontextprotocol.io/specification/2024-11-05/"
+use = "the protocol chapter 17 implements by hand over stdio — four tools, no SDK, so that the latency measured is the server's and not a client library's"
+
+[[reference]]
+key = "swe-agent"
+kind = "paper"
+short = "Yang et al. 2024"
+authors = "Yang, J.; Jimenez, C. E.; Wettig, A.; Lieret, K.; Yao, S.; Narasimhan, K.; Press, O."
+year = 2024
+title = "SWE-agent: Agent-Computer Interfaces Enable Automated Software Engineering"
+url = "https://arxiv.org/abs/2405.15793"
+use = "that the interface an agent is given to a repository is itself a design decision — chapter 19's five symptoms are a taxonomy of that interface failing"
+
+[[reference]]
+key = "swe-bench"
+kind = "paper"
+short = "Jimenez et al. 2024"
+authors = "Jimenez, C. E.; Yang, J.; Wettig, A.; Yao, S.; Pei, K.; Press, O.; Narasimhan, K."
+year = 2024
+title = "SWE-bench: Can Language Models Resolve Real-World GitHub Issues?"
+venue = "ICLR 2024"
+url = "https://arxiv.org/abs/2310.06770"
+use = "the task shape chapter 19's walkthrough imitates: find the file, change the span, keep the tests green"
+
+[[reference]]
+key = "hnsw"
+kind = "paper"
+short = "Malkov & Yashunin 2018"
+authors = "Malkov, Y. A.; Yashunin, D. A."
+year = 2018
+title = "Efficient and Robust Approximate Nearest Neighbor Search Using Hierarchical Navigable Small World Graphs"
+venue = "IEEE TPAMI 42(4), 2020"
+url = "https://arxiv.org/abs/1603.09320"
+use = "the index behind chapter 26's flag; the parameters that chapter reports (M, ef_construction, ef) are this paper's"
+
+[[reference]]
+key = "ann-benchmarks"
+kind = "paper"
+short = "Aumüller et al. 2020"
+authors = "Aumüller, M.; Bernhardsson, E.; Faithfull, A."
+year = 2020
+title = "ANN-Benchmarks: A Benchmarking Tool for Approximate Nearest Neighbor Algorithms"
+venue = "Information Systems 87"
+url = "https://arxiv.org/abs/1807.05614"
+use = "reporting recall@k beside latency as one row — the pairing that makes \"faster\" a claim rather than an adjective, and the shape chapter 26's gate demands"
+

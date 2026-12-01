@@ -48,6 +48,12 @@ bash scripts/verify_book.sh          # the gate: lint, facts, build, page count,
 bash scripts/mdbook.sh serve --open  # live preview at http://localhost:3000
 ```
 
+Citations work the same way as numbers and tables: a chapter writes `{{cite:key}}`, the build renders a short name
+linking to the References page, and the gate refuses a citation whose entry does not exist — and refuses an entry no
+chapter cites. `facts/references.toml` carries, for every entry, the sentence *what this book took from it*; a
+citation that only names a topic is a way of not saying anything. The page itself is generated, so it cannot list a
+paper the book stopped using.
+
 Every figure is also listed, with the claim it carries and the benchmark it was built from, in the generated
 appendix at `appx/figures.md` — produced by `scripts/figures_index.py` from the chapters themselves, so it cannot
 disagree with them about how many figures there are.

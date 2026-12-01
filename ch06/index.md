@@ -6,7 +6,7 @@ repository — including the ones it will mis-parse.
 
 ## 6.1 tree-sitter, and the rule about walking nodes
 
-tree-sitter gives incremental, error-tolerant parsing for hundreds of languages with prebuilt grammars,
+tree-sitter {{cite:tree-sitter}} gives incremental, error-tolerant parsing for hundreds of languages with prebuilt grammars,
 and its Python bindings are what this engine uses. The temptation is to write:
 
 ```python

@@ -2,7 +2,9 @@
 
 The milestone asked for something uncomfortable to measure directly: *an agent uses the tool to locate, edit
 and pass tests on a real change.* This chapter is what that harness is, what it proved, and — precisely —
-what it did not.
+what it did not. The task shape is not ours: find the file, change the span, keep the tests green is how SWE-bench
+poses it {{cite:swe-bench}}, and the interface an agent is handed has been shown to matter as much as the model
+behind it {{cite:swe-agent}}.
 
 ## 19.1 The task is small on purpose
 
