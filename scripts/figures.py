@@ -39,6 +39,8 @@ class Bench(dict):
         super().__init__(metrics)
         self.extras = extras
         self.source = source
+        #: Set by render_all when a figure compares two milestones; a builder that needs it says so in its docstring.
+        self.compare: "Bench | None" = None
 
     def __missing__(self, key: str) -> Any:
         if key in self.extras:
@@ -666,6 +668,124 @@ def funnel(m: dict[str, Any]) -> str:
     return svg(height, label, body, provenance)
 
 
+# ── figure: what real boundaries bought (ch07), against the milestone before it ───────────────────
+def m1_vs_m2(m: dict[str, Any]) -> str:
+    """Two milestones, three metrics, and the one number that did not move.
+
+    Reads `compare` (set from the spec's `compare =`), so the pair cannot drift apart: both sides come from their own
+    benchmark file and the ordering rule is the loader's, not this function's.
+    """
+    other = m.compare
+    if other is None:
+        raise KeyError("figure m1-vs-m2 needs a `compare` milestone in facts/figures.toml")
+
+    body: list[str] = []
+    body.append(text(MARGIN, 26, "WHAT THE CORRECTNESS LAYER BOUGHT", "fig-cap"))
+    body.append(text(MARGIN, 46, "fixed windows against syntax-aware chunks, same corpus, same scorer", "fig-s"))
+    body.append(rect(MARGIN, 62, WIDTH - 2 * MARGIN, 158, "fig-card"))
+
+    # Legend, because the two bars in a group differ only by colour.
+    body.append(rect(MARGIN + 16, 78, 12, 12, "fig-a-muted", 2))
+    body.append(text(MARGIN + 34, 88, "windows (M1)", "fig-xs"))
+    body.append(rect(MARGIN + 130, 78, 12, 12, "fig-a-lex", 2))
+    body.append(text(MARGIN + 148, 88, "symbols (M2)", "fig-xs"))
+
+    metrics = [("hit@5", "hit_at_5.bm25"), ("hit@1", "hit_at_1.bm25"), ("MRR", "mrr.bm25")]
+    baseline = 196
+    group_w = 214
+    x0 = MARGIN + 44
+    scale = 96.0  # a value of 1.0 would be 96 px tall
+
+    for index, (label, key) in enumerate(metrics):
+        before = float(other[key])
+        after = float(m[key])
+        gx = x0 + index * group_w
+        for offset, value, cls in ((0, before, "fig-a-muted"), (46, after, "fig-a-lex")):
+            bar_h = max(scale * value, 2)
+            body.append(rect(gx + offset, baseline - bar_h, 38, bar_h, cls))
+            body.append(text(gx + offset + 19, baseline - bar_h - 6, f"{value * 100:.1f}%", "fig-xs", "middle"))
+        body.append(text(gx + 42, baseline + 16, label, "fig-t", "middle"))
+        delta = after - before
+        if abs(delta) < 1e-9:
+            body.append(text(gx + 96, 120, "unchanged", "fig-s"))
+        else:
+            # Every metric here is a fraction of the same 32 queries, so points are the honest unit for all three.
+            body.append(text(gx + 96, 120, f"{delta * 100:+.1f} pts", "fig-s"))
+            body.append(text(gx + 96, 136, "moved", "fig-xs"))
+
+    body.append(line(MARGIN + 24, baseline, WIDTH - MARGIN - 24, baseline, "fig-axis"))
+    body.append(
+        text(MARGIN, 240, f"{int(m['chunks'])} chunks against {int(other['chunks'])}: the symbol chunker emits fewer, larger chunks and still finds more answers.", "fig-xs")
+    )
+    body.append(
+        text(MARGIN, 254, "The first slot did not move at all. Boundaries decide what is retrievable, not what ranks first — that is a separate problem, and it is chapter 14's.", "fig-xs")
+    )
+
+    height = 270
+    label = (
+        f"Three metrics before and after the chunker changed. hit@5 rose from {other['hit_at_5.bm25']} to "
+        f"{m['hit_at_5.bm25']}, MRR from {other['mrr.bm25']} to {m['mrr.bm25']}, and hit@1 stayed at "
+        f"{m['hit_at_1.bm25']} — the same first result, but more of the answers inside the top five, from fewer and "
+        f"larger chunks."
+    )
+    provenance = (
+        f"benchmarks/{m.source} vs benchmarks/{other.source} — hit_at_5/hit_at_1/mrr (.bm25) and chunks"
+    )
+    return svg(height, label, body, provenance)
+
+
+# ── figure: what one keystroke costs, by identity (ch13) ─────────────────────────────────────────
+def keystroke_cost(m: dict[str, Any]) -> str:
+    """Two identities, one edit: how many chunks have to be embedded again."""
+    body: list[str] = []
+    body.append(text(MARGIN, 26, "THE SAME EDIT UNDER TWO IDENTITIES", "fig-cap"))
+    body.append(text(MARGIN, 46, f"chunks re-embedded after touching {int(m['sample_files'])} files", "fig-s"))
+    body.append(rect(MARGIN, 62, WIDTH - 2 * MARGIN, 152, "fig-card"))
+
+    touched = int(m["chunks_in_touched.chunk"])
+    by_file = int(m["chunks_embedded.file"])
+    by_chunk = int(m["chunks_embedded.chunk"])
+    x0, x1 = MARGIN + 150, WIDTH - MARGIN - 210
+
+    rows = [
+        ("identity = file hash", by_file, "fig-a-cost", "every chunk of a touched file"),
+        ("identity = chunk content", by_chunk, "fig-a-lex", "only the chunks whose text changed"),
+    ]
+    y = 96
+    for label, value, cls, note in rows:
+        body.append(text(MARGIN + 14, y + 4, label, "fig-s"))
+        width = (x1 - x0) * value / touched
+        body.append(rect(x0, y - 8, max(width, 2), 16, cls))
+        # The count goes under the bar with its explanation: to the right of it there is no room left, and the
+        # ratio sits in a fixed gutter further out.
+        body.append(text(x0, y + 24, f"{value} of {touched} — {note}", "fig-xs"))
+        y += 58
+
+    ratio = float(m["ratio_speedup"])
+    body.append(text(x1 + 16, 108, f"{ratio:.1f}× less", "fig-t"))
+    body.append(text(x1 + 16, 124, "work per edit", "fig-xs"))
+    body.append(text(x1 + 16, 150, f"{float(m['reembed_ratio.chunk']):.1%} of the chunks", "fig-xs"))
+
+    body.append(
+        text(MARGIN, 240, "An edit that only shifts lines re-embeds nothing at all under the second rule: every span moves, no chunk's text changes.", "fig-xs")
+    )
+    body.append(
+        text(MARGIN, 254, "The first rule asks the file, and the file always changed — which is why the whole file was paid for on every keystroke.", "fig-xs")
+    )
+
+    height = 268
+    label = (
+        f"How many chunks have to be embedded again after an edit, under two ways of naming a chunk. A file-hash "
+        f"identity re-embeds {by_file} of {touched}; a content-addressed one re-embeds {by_chunk}, which is "
+        f"{float(m['reembed_ratio.chunk']):.1%} of the work — about {ratio:.0f} times less."
+    )
+    provenance = (
+        f"benchmarks/{m.source} — sample_files={int(m['sample_files'])}, chunks_in_touched.chunk={touched}, "
+        f"chunks_embedded.file={by_file}, chunks_embedded.chunk={by_chunk}, ratio_speedup={ratio}"
+    )
+    return svg(height, label, body, provenance)
+
+
 BUILDERS: dict[str, Any] = {
     "recall-latency": recall_latency,
     "two-clocks": two_clocks,
@@ -675,6 +795,8 @@ BUILDERS: dict[str, Any] = {
     "rank-decay": rank_decay,
     "stranger-sequence": stranger_sequence,
     "funnel": funnel,
+    "m1-vs-m2": m1_vs_m2,
+    "keystroke-cost": keystroke_cost,
 }
 
 
@@ -697,6 +819,15 @@ def render_all(
         if payload is None:
             raise KeyError(f"figure {name!r} names milestone {milestone}, which has no benchmark")
         bench = Bench(payload.get("metrics", {}), payload.get("extras", {}), str(payload.get("__file__", "?")))
+        other = spec.get("compare")
+        if other:
+            other_payload = payloads.get(other)
+            if other_payload is None:
+                raise KeyError(f"figure {name!r} compares against {other}, which has no benchmark")
+            bench.compare = Bench(
+                other_payload.get("metrics", {}), other_payload.get("extras", {}),
+                str(other_payload.get("__file__", "?")),
+            )
         builder = BUILDERS.get(spec["kind"])
         if builder is None:
             raise KeyError(f"figure {name!r} has unknown kind {spec['kind']!r}; known: {sorted(BUILDERS)}")

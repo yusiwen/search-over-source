@@ -54,3 +54,16 @@ name = "14-two-stage-funnel"
 kind = "funnel"
 milestone = "M5"
 chapter = "ch14"
+
+[[figure]]
+name = "07-m1-vs-m2"
+kind = "m1-vs-m2"
+milestone = "M2"
+compare = "M1"
+chapter = "ch07"
+
+[[figure]]
+name = "13-keystroke-cost"
+kind = "keystroke-cost"
+milestone = "M4"
+chapter = "ch13"

@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 810 336" width="100%"
+  style="max-width:100%;height:auto"
+  role="img" aria-label="Two repositories feed one index in which every row is keyed by repository and path, so the query can be scoped before ranking and the instruments can count one repository; the two instruments that broke when the second repository arrived are shown with the fix that made them correct again.">
+  <!-- numbers: none — the failure modes are described, not measured here -->
+  <text class="fig-cap" x="24" y="26">ONE INDEX, TWO REPOSITORIES, ONE KEY</text>
+  <text class="fig-s" x="24" y="46">the second repository did not add a case; it added a column</text>
+  <rect class="fig-card" x="24" y="68" width="188" height="42" rx="2"/>
+  <text class="fig-mono" x="38" y="88">requests/</text>
+  <text class="fig-xs" x="38" y="102">python</text>
+  <rect class="fig-card" x="24" y="118" width="188" height="42" rx="2"/>
+  <text class="fig-mono" x="38" y="138">gin/</text>
+  <text class="fig-xs" x="38" y="152">go</text>
+  <line class="fig-grid" x1="216" y1="114" x2="244" y2="114"/>
+  <polyline class="fig-line-grey" points="238,109 245,114 238,119"/>
+  <rect class="fig-card" x="252" y="68" width="200" height="92" rx="2"/>
+  <rect class="fig-a-lex" x="252" y="68" width="4" height="92" rx="1"/>
+  <text class="fig-t" x="266" y="88">one index</text>
+  <text class="fig-xs" x="266" y="104">every file row keyed</text>
+  <text class="fig-mono" x="266" y="120">(repo, path)</text>
+  <text class="fig-xs" x="266" y="140">nothing else in the schema</text>
+  <text class="fig-xs" x="266" y="154">had to change</text>
+  <rect class="fig-card" x="470" y="68" width="316" height="92" rx="2"/>
+  <text class="fig-s" x="484" y="88">the query is scoped before it is ranked</text>
+  <text class="fig-xs" x="484" y="106">the filter narrows the candidate set; it does not</text>
+  <text class="fig-xs" x="484" y="119">re-weight anything</text>
+  <text class="fig-xs" x="484" y="139">so a Python question stops matching Go chunks</text>
+  <text class="fig-xs" x="484" y="152">without the two rankings learning about each other</text>
+  <text class="fig-cap" x="24" y="182">THE TWO INSTRUMENTS THAT BROKE</text>
+  <rect class="fig-card" x="24" y="192" width="376" height="86" rx="2"/>
+  <rect class="fig-a-cost" x="24" y="192" width="4" height="86" rx="1"/>
+  <text class="fig-s" x="38" y="212">coverage counted the other repository</text>
+  <text class="fig-xs" x="38" y="230">it scanned one root and divided by every indexed file,</text>
+  <text class="fig-xs" x="38" y="243">so the ratio came out above one — impossible, and</text>
+  <text class="fig-xs" x="38" y="256">easy to skim past because it looked generous</text>
+  <text class="fig-xs" x="38" y="272">fixed: resolve the repo from the root, scope every count</text>
+  <rect class="fig-card" x="412" y="192" width="374" height="86" rx="2"/>
+  <rect class="fig-a-cost" x="412" y="192" width="4" height="86" rx="1"/>
+  <text class="fig-s" x="426" y="212">boundary integrity merged two files</text>
+  <text class="fig-xs" x="426" y="230">it grouped spans by path, and both repositories have a</text>
+  <text class="fig-xs" x="426" y="243">file at the same path, so it reported an overlap that</text>
+  <text class="fig-xs" x="426" y="256">was not there — a false alarm, which is worse</text>
+  <text class="fig-xs" x="426" y="272">fixed: key spans by (repo, path), read each from its root</text>
+  <text class="fig-xs" x="24" y="306">An instrument written for one deployment encodes that deployment. Both of these were correct until the shape changed, and neither was</text>
+  <text class="fig-xs" x="24" y="320">found by a test written for the second repository — which is why every instrument runs after every schema change.</text>
+</svg>

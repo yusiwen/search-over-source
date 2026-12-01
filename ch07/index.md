@@ -19,6 +19,11 @@ A 9-point jump from an index that got *smaller*. That is the signature of a corr
 a tuning fix: tuning usually buys points by spending something (more chunks, more latency, more money).
 Removing duplicated and mis-bounded text buys points and gives something back.
 
+<figure class="book-figure">{{#include ../figures/07-m1-vs-m2.svg}}</figure>
+
+*Figure 7.1 — three metrics before and after the chunker changed: coverage and MRR moved, the first slot did not,
+which is the first sign that "is it in the list" and "is it first" are different jobs.*
+
 ## 7.2 Which questions changed, and why
 
 Five of the eighteen misses became hits, and nothing regressed:

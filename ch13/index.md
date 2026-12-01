@@ -28,6 +28,11 @@ docs/conf.py              57 chunks in file   1 embedded    24 ms
 
 A 73-chunk module changes one function; 72 chunks keep their vectors.
 
+<figure class="book-figure">{{#include ../figures/13-keystroke-cost.svg}}</figure>
+
+*Figure 13.1 — the same edit under two identities: a file-hash key pays for every chunk of a touched file, a
+content-addressed key pays only for the chunks whose text changed.*
+
 ## 13.2 What costs nothing, and surprised me
 
 An edit that only *shifts* lines — insert a line at the top, delete a blank line, re-indent a block —

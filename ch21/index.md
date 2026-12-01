@@ -37,6 +37,11 @@ Four consequences, each of which is a place the old code was wrong:
 4. **`(repo, path)` is the identity.** Two repos sharing a path is normal, so anything keyed by path alone is
    a latent bug.
 
+<figure class="book-figure">{{#include ../figures/21-repo-scoped-path.svg}}</figure>
+
+*Figure 21.1 — the second repository added a column, not a case: once every row is keyed by `(repo, path)`, the query
+can be scoped before ranking and each instrument can count one repository.*
+
 ## 21.2 The two instruments that were wrong
 
 **Coverage said 134%.** `coverage_report(conn, root)` scanned one root but counted *all* indexed files, so
