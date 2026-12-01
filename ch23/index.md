@@ -21,6 +21,11 @@ Against a six-hundred-second bar. The interesting part is not that it passes; it
 the same tool a milestone ago would have taken minutes for step two — and the milestone before that would
 have spent most of its time loading a model to answer a query that needed no model at all.
 
+<figure class="book-figure">{{#include ../figures/23-stranger-sequence.svg}}</figure>
+
+*Figure 23.1 — the same three jobs in two orders, on a log axis: putting the answer before the vectors is the whole
+milestone, and the ten-minute bar is not what either row is racing.*
+
 ## 23.2 The bar was never about speed
 
 A first-result bar is a bar about **what you wait for**. Three things can happen between `index` and the first

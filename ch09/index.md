@@ -46,16 +46,23 @@ chance the answer is somewhere in the top five, and lowers the chance it is exac
 
 Attribution, not aggregate, is what makes this decision legible:
 
-```
-hit@5 by signal (32 rows)   bm25 16 | dense 26 | fused 27 | union 28
-lost by fusion              q21, q27      (both were answered by one signal at rank <= 5)
-gained by fusion            q05           (neither signal had it in its own top five)
-unreachable by either       q05, q23, q28, q29
-```
+<figure class="book-figure">{{#include ../figures/09-rank-decay.svg}}</figure>
 
-`q05` is worth staring at. Both rankers put the answering chunk somewhere in ranks six to ten; RRF
-promoted it into the top five because two mediocre ranks beat one good rank. That is the mechanism
-working exactly as advertised.
+*Figure 9.1 — what RRF pays for a rank: 1/(60 + rank) is almost flat, which is why being in both lists at
+indifferent ranks beats leading one list.*
+
+Attribution first, because an aggregate tells you nothing about which way a query moved. Of the two queries
+fusion lost (`q21`, `q27`), the dense list had the answering chunk at rank 3 in both cases and the fused list
+did not place it in its top five. Of the one it gained (`q05`), the dense list had it at rank 7 and the fused
+list put it at 5. Two queries (`q28`, `q29`) appear in neither list's recorded top ten.
+
+`q05` is the one worth staring at, and the reason is not agreement — the recorded detail shows no BM25 rank for
+it at all, because a rank outside the top ten is stored as null, not as zero. Fusion still had a BM25
+contribution to add: `0.4/(60 + that rank)` rather than zero, and the sum of it with the dense rank of seven
+({{bench:M3#alpha.best}} of the fused score is dense) clears what a single first place on the weaker-weighted list
+pays, because `1/61` and `1/67` are almost the same number. That is the mechanism working exactly as advertised — and the same arithmetic is why
+`q21` lost, since chunks present in *both* lists collected two contributions each and pushed past its single
+one.
 
 `q21` and `q27` are the cost of the same mechanism: each was rank ≤ 5 in one list and absent from the
 other, and the agreement bonus pushed two weaker-on-one-signal chunks above it. Fusion covered

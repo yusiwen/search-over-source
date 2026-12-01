@@ -21,14 +21,21 @@ do better, which is the point at which more tuning stops being engineering.
 
 ## 10.2 Why the target was unattainable
 
-The ceiling is not a property of the fusion function; it is a property of the inputs. Fusion can only
-promote chunks that at least one signal already retrieved. The union of the two signals' top-five sets is
-**{{bench:M3#hit_at_5.union}} of 32** queries, so no combiner can exceed that, no matter how clever:
+The ceiling is not a property of the fusion function; it is a property of the inputs. Fusion can only promote
+chunks that at least one signal already retrieved. The union of the two signals' *top-five* sets is
+**{{bench:M3#hit_at_5.union}} of 32** queries, and a combiner fed exactly those two top-five lists cannot exceed
+that, no matter how clever:
 
 <figure class="book-figure">{{#include ../figures/10-ceiling.svg}}</figure>
 
-*Figure 10.1 — the pool is the ceiling: the dashed bar is what the gate asked for, and it sits above the union of
-the two lists, so no weighting of them could ever reach it.*
+*Figure 10.1 — the pool is the ceiling for a combiner fed the two top-five lists: the dashed bar is what the gate
+asked for, and it sits above that union.*
+
+This fusion was fed deeper lists — the sweep in §10.1 varied the pool from fifty to two hundred per signal — and
+that is visible in the result: it placed one query (`q05`) that the top-five union does not contain, at the cost
+of two it does (`q21`, `q27`), which is how it landed one below the union rather than at it. So the number
+above is a ceiling for a strictly narrower combiner than the one measured, and saying otherwise would overstate
+what the evidence shows.
 
 Asking fusion for five points over the best single signal was asking it to invent two queries that
 neither signal can find. The target was written before the signals were measured, by assuming they were

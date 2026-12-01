@@ -291,7 +291,7 @@ def ceiling(m: dict[str, Any]) -> str:
         return x0 + (x1 - x0) * value / scale_max
 
     ceiling_line = line(px(union), card_y + 4, px(union), card_y + card_h - 6, "fig-axis", "4 3")
-    body.append(text(px(union) + 8, card_y + 15, f"union {union} — the ceiling", "fig-xs"))
+    body.append(text(px(union) + 8, card_y + 15, f"union {union} — top-five ceiling", "fig-xs"))
 
     bars = [
         ("bm25 alone", bm25, "fig-a-muted", f"{bm25} of {rows}"),
@@ -312,16 +312,16 @@ def ceiling(m: dict[str, Any]) -> str:
     body.append(ceiling_line)
 
     body.append(
-        text(MARGIN, 224, f"The target sat {target - union} queries above the ceiling: it asked for queries that neither signal can retrieve at all.", "fig-xs")
+        text(MARGIN, 224, f"The target sat {target - union} queries above that union. This fusion was fed deeper lists, so it could reach one query outside it (q05) — and lost two inside it (q21, q27).", "fig-xs")
     )
-    body.append(text(MARGIN, 238, f"The measured {achieved} leaves one more query — the one both signals missed — on the table.", "fig-xs"))
+    body.append(text(MARGIN, 238, f"Net: {achieved}, one below the union. The ceiling that still holds is the one no depth fixes: q28 and q29 appear in neither list's top ten.", "fig-xs"))
 
     height = 254
     label = (
         f"Four bars over {rows} queries. bm25 alone found {bm25}, the dense signal {dense}, and their union — every "
-        f"query at least one of them retrieved in its top five — is {union}, the ceiling for any fusion of those two "
-        f"lists. The measured fusion found {achieved}. The asked-for target of {target} sits above the ceiling, so it "
-        f"was unreachable by construction, not by tuning."
+        f"query at least one of them retrieved in its top five — is {union}, the ceiling for a combiner fed exactly "
+        f"those two top-five lists. The measured fusion, fed deeper lists, found {achieved}: it gained one query from "
+        f"outside the union and lost two inside it. The asked-for target of {target} sits above the union."
     )
     provenance = (
         f"benchmarks/2026-11-29-M3-fusion.json — rows={rows}, hit_at_5.bm25={m['hit_at_5.bm25']}, "
@@ -480,12 +480,152 @@ def quality_latency(m: dict[str, Any]) -> str:
     return svg(height, label, body, provenance)
 
 
+# ── figure: what a rank is worth under RRF (ch09) ─────────────────────────────────────────────────
+def rank_decay(m: dict[str, Any]) -> str:
+    """1/(k + rank) across the ranks this corpus produced, and the two comparisons ch09's example needs.
+
+    Arithmetic on two stated constants (k = 60, alpha = 0.6), not a measurement — the figure says so. It exists
+    because the recorded detail is depth-limited: a rank outside the top ten is stored as null, and a null read as
+    a zero would make the fusion's behaviour look impossible.
+    """
+    k = 60.0
+    alpha = float(m["alpha.best"])
+    body: list[str] = []
+    body.append(text(MARGIN, 26, "WHAT A RANK IS WORTH", "fig-cap"))
+    body.append(text(MARGIN, 46, f"reciprocal rank fusion at k = {k:.0f}: 1/(k + rank), so ranks barely separate", "fig-s"))
+    body.append(rect(MARGIN, 62, WIDTH - 2 * MARGIN, 152, "fig-card"))
+
+    x0, x1 = MARGIN + 84, MARGIN + 470
+    scale = 1.0 / (k + 1)
+    ranks = [1, 3, 5, 7, 10, 20, 35, 100]
+    y = 82
+    for rank in ranks:
+        value = 1.0 / (k + rank)
+        width = (x1 - x0) * value / scale
+        body.append(text(MARGIN + 14, y + 1, f"rank {rank}", "fig-s"))
+        body.append(rect(x0, y - 8, width, 15, "fig-a-lex" if rank <= 10 else "fig-a-muted"))
+        body.append(text(x0 + width + 8, y + 1, f"{value:.4f}", "fig-xs"))
+        y += 16.5
+
+    gutter = x1 + 76
+    body.append(text(gutter, 84, "a first place keeps", "fig-xs"))
+    body.append(text(gutter, 97, f"{1/(k+35) / (1/(k+1)):.0%} of its worth", "fig-xs"))
+    body.append(text(gutter, 110, "at rank 35 — the", "fig-xs"))
+    body.append(text(gutter, 123, "curve is that flat,", "fig-xs"))
+    body.append(text(gutter, 136, "which is why being", "fig-xs"))
+    body.append(text(gutter, 149, "in both lists wins.", "fig-xs"))
+
+    single = alpha * (1.0 / (k + 7))
+    leader = (1 - alpha) * (1.0 / (k + 1))
+    pair = alpha * (1.0 / (k + 7)) + (1 - alpha) * (1.0 / (k + 20))
+    body.append(
+        text(MARGIN, 236, f"dense rank 7 alone, at alpha {alpha}: {single:.4f} — still above bm25 first place alone ({leader:.4f}), because the dense side is weighted higher.", "fig-xs")
+    )
+    body.append(
+        text(MARGIN, 250, f"the same dense rank 7 plus a bm25 rank of 20: {pair:.4f} — twice the leader, from two ranks nobody would call good.", "fig-xs")
+    )
+
+    height = 266
+    label = (
+        f"Reciprocal rank fusion pays 1/({k:.0f} + rank) per list, drawn for the ranks this corpus produced. The curve "
+        f"is flat: rank 1 pays {1/(k+1):.4f} and rank 35 pays {1/(k+35):.4f}, so a chunk carried by both lists at "
+        f"mediocre ranks outscores a chunk that leads one list and is missing from the other. That is why a rank "
+        f"recorded as absent beyond the top ten cannot be read as a zero."
+    )
+    provenance = (
+        f"arithmetic on two stated constants — k=60 (stope's RRF constant), alpha={alpha} "
+        f"(benchmarks/2026-11-29-M3-fusion.json alpha.best); the ranks are the scale, not measurements"
+    )
+    return svg(height, label, body, provenance)
+
+
+# ── figure: the same work, in two orders (ch23) ───────────────────────────────────────────────────
+def stranger_sequence(m: dict[str, Any]) -> str:
+    """One log axis, two orderings of the same three jobs.
+
+    The old order put the expensive job in front of the first answer; this one puts the answer first and lets the
+    expensive job finish behind it. Nothing got faster — both rows end in the same place, and the figure is built so
+    that the *total* is visibly identical while the first answer moves by two orders of magnitude.
+    """
+    lexical = float(m["index_lexical_ms"])
+    cold = float(m["cold_cli_ms"])
+    inproc = float(m["first_result_ms"])
+    embed = float(m["embed_ms"])
+    old_answer = lexical + embed          # arithmetic on two measured steps, stated in the caption
+    bar = 600_000.0                       # ten minutes, in milliseconds
+
+    body: list[str] = []
+    body.append(text(MARGIN, 26, "THE SAME WORK, IN A DIFFERENT ORDER", "fig-cap"))
+    body.append(text(MARGIN, 46, f"{m['files']} files, {m['chunks']} chunks, one machine, log time", "fig-s"))
+    body.append(rect(MARGIN, 62, WIDTH - 2 * MARGIN, 178, "fig-card"))
+
+    x0, x1 = MARGIN + 120, WIDTH - MARGIN - 26
+    lo, hi = math.log10(100.0), math.log10(1_000_000.0)
+
+    def px(value_ms: float) -> float:
+        clamped = min(max(value_ms, 100.0), 1_000_000.0)
+        return x0 + (x1 - x0) * (math.log10(clamped) - lo) / (hi - lo)
+
+    axis_y = 214
+    body.append(line(x0, axis_y, x1, axis_y, "fig-axis"))
+    for tick, label in ((100, "0.1 s"), (1000, "1 s"), (10000, "10 s"), (100000, "100 s")):
+        body.append(line(px(tick), axis_y, px(tick), axis_y + 4, "fig-axis"))
+        body.append(text(px(tick), axis_y + 16, label, "fig-xs", "middle"))
+    body.append(text(x1, axis_y + 16, "1000 s", "fig-xs", "end"))
+
+    # the bar the milestone was measured against, far to the right of both rows
+    body.append(line(px(bar), 78, px(bar), axis_y - 4, "fig-axis", "4 3"))
+    body.append(text(px(bar), 92, "the ten-minute bar", "fig-xs", "end"))
+
+    # row 1: index, then every vector, then answer
+    y1 = 112
+    body.append(text(MARGIN + 14, y1 + 4, "the old order", "fig-t"))
+    body.append(text(MARGIN + 14, y1 + 18, "index, then every", "fig-xs"))
+    body.append(text(MARGIN + 14, y1 + 31, "vector, then answer", "fig-xs"))
+    body.append(rect(x0, y1 - 6, max(px(lexical) - x0, 1.5), 12, "fig-a-lex"))
+    body.append(rect(px(lexical), y1 - 6, px(old_answer) - px(lexical), 12, "fig-a-cost"))
+    body.append(dot(px(old_answer), y1, "fig-dot-cost", 3.8))
+    body.append(text(px(old_answer) + 9, y1 + 4, f"first answer at {old_answer / 1000:.1f} s", "fig-xs"))
+
+    # row 2: index, answer, vectors behind it
+    y2 = 164
+    body.append(text(MARGIN + 14, y2 + 4, "this order", "fig-t"))
+    body.append(text(MARGIN + 14, y2 + 18, "index, answer,", "fig-xs"))
+    body.append(text(MARGIN + 14, y2 + 31, "vectors behind it", "fig-xs"))
+    body.append(rect(x0, y2 - 6, max(px(lexical) - x0, 1.5), 12, "fig-a-lex"))
+    body.append(dot(px(cold), y2, "fig-dot-dense", 3.8))
+    body.append(text(px(cold) + 9, y2 - 6, f"first answer at {cold:.0f} ms", "fig-xs"))
+    body.append(rect(px(cold), y2 - 3, px(embed) - px(cold), 6, "fig-a-muted"))
+    body.append(text(px(embed) + 9, y2 + 4, f"vectors finish at {embed / 1000:.1f} s", "fig-xs"))
+
+    body.append(
+        text(MARGIN, 258, f"Both rows end at the same place. Only the answer moved: {inproc:.2f} ms for the query against an index already open, {cold:.0f} ms through a cold process.", "fig-xs")
+    )
+
+    height = 274
+    label = (
+        "Two timelines for the same indexing work, on a logarithmic axis from a tenth of a second to a thousand "
+        "seconds. In the old order the first answer waits for every vector, about twenty-six seconds. In this order "
+        "the lexical index is ready in a tenth of a second, the answer arrives in a sixth of a second, and the "
+        f"vectors finish behind it at {embed / 1000:.0f} seconds. Both rows end in the same place, and the ten-minute "
+        "bar sits far to the right of both."
+    )
+    provenance = (
+        f"benchmarks/2026-11-30-M8-lazy-doctor.json — index_lexical_ms={lexical}, cold_cli_ms={cold}, "
+        f"first_result_ms={inproc}, embed_ms={embed}, files={m['files']}, chunks={m['chunks']}; "
+        f"the old-order first answer is index_lexical_ms + embed_ms"
+    )
+    return svg(height, label, body, provenance)
+
+
 BUILDERS: dict[str, Any] = {
     "recall-latency": recall_latency,
     "two-clocks": two_clocks,
     "ceiling": ceiling,
     "alpha-curve": alpha_curve,
     "quality-latency": quality_latency,
+    "rank-decay": rank_decay,
+    "stranger-sequence": stranger_sequence,
 }
 
 

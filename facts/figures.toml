@@ -36,3 +36,15 @@ name = "16-quality-latency"
 kind = "quality-latency"
 milestone = "M5"
 chapter = "ch16"
+
+[[figure]]
+name = "09-rank-decay"
+kind = "rank-decay"
+milestone = "M3"
+chapter = "ch09"
+
+[[figure]]
+name = "23-stranger-sequence"
+kind = "stranger-sequence"
+milestone = "M8"
+chapter = "ch23"

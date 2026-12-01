@@ -35,6 +35,11 @@ A chunk is only useful if it can answer all three:
 | **Where does it start and end?** | It must map to a range a tool can open | yes, by line |
 | **Does it belong to a definition?** | Ranking and citation want a symbol, not a slice of prose | no |
 
+<figure class="book-figure">{{#include ../figures/05-window-vs-symbol.svg}}</figure>
+
+*Figure 5.1 — the same region cut two ways: a fixed window puts the `except` clause in the next chunk, a symbol
+chunk keeps the whole function and knows its name.*
+
 The third question is the one that pays. A chunk that knows it is the body of `Session.send` can be
 matched by its symbol path, cited as `Session.send`, expanded to its siblings, and deduplicated against
 another chunk of the same symbol. A window chunk can do none of that, no matter how good the scorer.

@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 810 314" width="100%"
+  style="max-width:100%;height:auto"
+  role="img" aria-label="The same twelve-line region cut two ways: fixed windows split one function across a chunk boundary so its except clause lands in the next chunk, while a symbol-aligned chunker keeps the whole function in one chunk that carries a name and a line range.">
+  <!-- numbers: definition — the line numbers and the window edge are the diagram's own, not a measurement -->
+  <text class="fig-cap" x="24" y="26">TWO WAYS TO CUT THE SAME FILE</text>
+  <text class="fig-s" x="24" y="46">one function, twelve lines of context, two chunkers</text>
+  <text class="fig-t" x="24" y="76">fixed windows</text>
+  <text class="fig-xs" x="24" y="91">every twenty lines, wherever they fall</text>
+  <text class="fig-t" x="424" y="76">symbol-aligned</text>
+  <text class="fig-xs" x="424" y="91">one chunk per definition, plus its docstring</text>
+  <rect class="fig-card" x="24" y="96" width="196" height="10" rx="1"/>
+  <rect class="fig-card" x="24" y="109" width="196" height="10" rx="1"/>
+  <rect class="fig-card" x="24" y="122" width="196" height="10" rx="1"/>
+  <rect class="fig-card" x="24" y="135" width="196" height="10" rx="1"/>
+  <rect class="fig-card" x="24" y="148" width="196" height="10" rx="1"/>
+  <rect class="fig-card" x="24" y="161" width="196" height="10" rx="1"/>
+  <rect class="fig-card" x="24" y="174" width="196" height="10" rx="1"/>
+  <rect class="fig-card" x="24" y="187" width="196" height="10" rx="1"/>
+  <rect class="fig-card" x="24" y="200" width="196" height="10" rx="1"/>
+  <rect class="fig-card" x="24" y="213" width="196" height="10" rx="1"/>
+  <rect class="fig-card" x="24" y="226" width="196" height="10" rx="1"/>
+  <rect class="fig-card" x="24" y="239" width="196" height="10" rx="1"/>
+  <rect class="fig-a-lex" x="24" y="96" width="196" height="10" rx="1"/>
+  <rect class="fig-a-lex" x="24" y="109" width="196" height="10" rx="1"/>
+  <rect class="fig-a-lex" x="24" y="122" width="196" height="10" rx="1"/>
+  <rect class="fig-a-lex" x="24" y="135" width="196" height="10" rx="1"/>
+  <rect class="fig-a-lex" x="24" y="148" width="196" height="10" rx="1"/>
+  <rect class="fig-a-lex" x="24" y="161" width="196" height="10" rx="1"/>
+  <rect class="fig-a-cost" x="24" y="174" width="196" height="10" rx="1"/>
+  <rect class="fig-a-cost" x="24" y="187" width="196" height="10" rx="1"/>
+  <rect class="fig-a-cost" x="24" y="200" width="196" height="10" rx="1"/>
+  <rect class="fig-a-cost" x="24" y="213" width="196" height="10" rx="1"/>
+  <rect class="fig-a-cost" x="24" y="226" width="196" height="10" rx="1"/>
+  <rect class="fig-a-cost" x="24" y="239" width="196" height="10" rx="1"/>
+  <text class="fig-mono" x="30" y="156">def send(...)</text>
+  <text class="fig-mono" x="30" y="195">except (...)</text>
+  <line class="fig-axis" x1="18" y1="172" x2="230" y2="172" stroke-dasharray="4 3"/>
+  <text class="fig-xs" x="236" y="175">window boundary</text>
+  <text class="fig-xs" x="236" y="156">starts in chunk A</text>
+  <text class="fig-xs" x="236" y="221">ends in chunk B</text>
+  <rect class="fig-card" x="424" y="96" width="196" height="10" rx="1"/>
+  <rect class="fig-card" x="424" y="109" width="196" height="10" rx="1"/>
+  <rect class="fig-card" x="424" y="122" width="196" height="10" rx="1"/>
+  <rect class="fig-card" x="424" y="135" width="196" height="10" rx="1"/>
+  <rect class="fig-card" x="424" y="148" width="196" height="10" rx="1"/>
+  <rect class="fig-card" x="424" y="161" width="196" height="10" rx="1"/>
+  <rect class="fig-card" x="424" y="174" width="196" height="10" rx="1"/>
+  <rect class="fig-card" x="424" y="187" width="196" height="10" rx="1"/>
+  <rect class="fig-card" x="424" y="200" width="196" height="10" rx="1"/>
+  <rect class="fig-card" x="424" y="213" width="196" height="10" rx="1"/>
+  <rect class="fig-card" x="424" y="226" width="196" height="10" rx="1"/>
+  <rect class="fig-card" x="424" y="239" width="196" height="10" rx="1"/>
+  <rect class="fig-a-ok" x="424" y="148" width="196" height="10" rx="1"/>
+  <rect class="fig-a-ok" x="424" y="161" width="196" height="10" rx="1"/>
+  <rect class="fig-a-ok" x="424" y="174" width="196" height="10" rx="1"/>
+  <rect class="fig-a-ok" x="424" y="187" width="196" height="10" rx="1"/>
+  <rect class="fig-a-ok" x="424" y="200" width="196" height="10" rx="1"/>
+  <rect class="fig-a-ok" x="424" y="213" width="196" height="10" rx="1"/>
+  <text class="fig-mono" x="430" y="156">def send(...)</text>
+  <text class="fig-mono" x="430" y="195">except (...)</text>
+  <line class="fig-a-ok" x1="412" y1="147" x2="406" y2="147"/>
+  <line class="fig-a-ok" x1="406" y1="147" x2="406" y2="223"/>
+  <line class="fig-a-ok" x1="406" y1="223" x2="412" y2="223"/>
+  <text class="fig-xs" x="636" y="156">one chunk, and it</text>
+  <text class="fig-xs" x="636" y="169">knows its name</text>
+  <text class="fig-mono" x="636" y="184">Session.send</text>
+  <text class="fig-xs" x="24" y="276">Both chunkers read the same bytes. Only the right one can answer "what is this?" — and only that one can be cited by name,</text>
+  <text class="fig-xs" x="24" y="290">expanded to its siblings, or deduplicated against another chunk of the same symbol. A window chunk is a slice of a file;</text>
+  <text class="fig-xs" x="24" y="304">a symbol chunk is a thing with a name, which is also what a query is usually asking about.</text>
+</svg>
