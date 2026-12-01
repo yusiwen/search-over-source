@@ -1,7 +1,7 @@
 # 17. A tool an agent can call
 
 Everything so far has been a program a person runs. An agent does not run programs; it calls tools and
-reads what comes back. Those are different interfaces, and this chapter is about the difference — not the
+reads what comes back {{cite:sourcegraph-search}}. Those are different interfaces, and this chapter is about the difference — not the
 protocol, which is small, but the surface, which is a design decision.
 
 ## 17.1 The protocol is the easy part

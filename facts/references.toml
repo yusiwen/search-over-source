@@ -23,6 +23,27 @@ url = "https://github.com/BurntSushi/ripgrep"
 use = "the baseline the whole book measures against: it is the tool a developer already has, and its behaviour on the golden set is the number chapter 3 has to beat"
 
 [[reference]]
+key = "haertel-grep"
+kind = "article"
+short = "Haertel 2010"
+authors = "Haertel, M."
+year = 2010
+title = "Why GNU grep is fast"
+venue = "freebsd-current mailing list, 2010-08-20"
+url = "https://lists.freebsd.org/pipermail/freebsd-current/2010-August/019310.html"
+use = "the reason chapter 2's baseline is not merely available but hard to beat: grep's speed is a sequence of decisions to do less work, not a faster loop, and an index has to earn its keep against that"
+
+[[reference]]
+key = "sourcegraph-search"
+kind = "article"
+short = "Sourcegraph, The future of code search"
+authors = "Sourcegraph"
+year = 2022
+title = "The future of code search"
+url = "https://sourcegraph.com/blog/the-future-of-code-search"
+use = "that code search is becoming an interface something else calls — the shift chapter 17 is built on, and the reason the milestone's deliverable is a server rather than a better CLI"
+
+[[reference]]
 key = "sadowski-2015"
 kind = "paper"
 short = "Sadowski et al. 2015"

@@ -1,6 +1,6 @@
 # 2. Three failures of grep
 
-Every code search story starts with grep, because grep is almost perfect. It is fast, it is exact, it
+Every code search story starts with grep, because grep is almost perfect {{cite:haertel-grep}}. It is fast, it is exact, it
 has no index to go stale, and every engineer already knows it. Any tool that asks to replace it has to
 answer a question grep cannot.
 
