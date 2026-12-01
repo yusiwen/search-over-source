@@ -26,6 +26,25 @@ from xml.sax.saxutils import escape
 WIDTH = 810
 MARGIN = 24
 
+
+class Bench(dict):
+    """One milestone's evidence: `metrics` by key, and `extras` reachable by the same syntax.
+
+    A builder asks for a number and either gets it or the build fails naming the metric and the file. The curves
+    live under `extras`, so they resolve through `__missing__` — there is one way to read the evidence, and no way
+    to read a stale copy of it.
+    """
+
+    def __init__(self, metrics: dict[str, Any], extras: dict[str, Any], source: str) -> None:
+        super().__init__(metrics)
+        self.extras = extras
+        self.source = source
+
+    def __missing__(self, key: str) -> Any:
+        if key in self.extras:
+            return self.extras[key]
+        raise KeyError(f"{key!r} is in neither metrics nor extras of {self.source}")
+
 #: Accent colours are the only literals: they carry meaning (lexical / dense / cost / ok) and must not change with
 #: the theme. Each is defined in css/figures.css and clears 3:1 against both card fills.
 LEX = "#35668f"
@@ -243,9 +262,230 @@ def two_clocks(m: dict[str, Any]) -> str:
     return svg(height, label, body, provenance)
 
 
+# ── figure: the ceiling that made the target unattainable (ch10) ──────────────────────────────────
+def ceiling(m: dict[str, Any]) -> str:
+    """Four bars and one line: what each signal found, what fusion was asked for, what it could reach.
+
+    The union bar is the argument. It is not a property of the combiner — it is the size of the pool the combiner
+    was given, so no weighting of it can pass that line, and the dashed bar that sticks out past it is the target
+    that was written before the signals were measured.
+    """
+    rows = int(m["rows"])
+    dense = round(float(m["hit_at_5.dense"]) * rows)
+    bm25 = round(float(m["hit_at_5.bm25"]) * rows)
+    union = int(m["hit_at_5.union"])
+    achieved = round(float(m["hit_at_5.fused"]) * rows)
+
+    body: list[str] = []
+    body.append(text(MARGIN, 26, "THE CEILING IS THE POOL, NOT THE COMBINER", "fig-cap"))
+    body.append(text(MARGIN, 46, f"{rows} queries, top five from each signal, one corpus", "fig-s"))
+
+    body.append(rect(MARGIN, 62, WIDTH - 2 * MARGIN, 150, "fig-card"))
+    x0, x1 = MARGIN + 132, WIDTH - MARGIN - 96
+    scale_max = max(union, dense, achieved) + 4
+
+    def px(value: float) -> float:
+        return x0 + (x1 - x0) * value / scale_max
+
+    bars = [
+        (f"bm25 alone", bm25, "fig-a-muted", f"{bm25} of {rows}"),
+        (f"dense alone", dense, "fig-a-lex", f"{dense} of {rows}"),
+        (f"fused, measured", achieved, "fig-a-dense", f"{achieved} of {rows}"),
+    ]
+    y = 82
+    for label, value, cls, note in bars:
+        body.append(text(MARGIN + 14, y, label, "fig-s"))
+        body.append(rect(x0, y - 9, px(value) - x0, 16, cls))
+        body.append(text(px(value) + 8, y + 1, note, "fig-xs"))
+        y += 30
+
+    body.append(text(MARGIN + 14, y, "asked for", "fig-s"))
+    target = dense + 5
+    body.append(rect(x0, y - 9, px(target) - x0, 16, "fig-a-cost"))
+    # The value goes inside the bar: at this scale the target and the union sit eight pixels apart, and two labels
+    # to the right of them overlap.
+    body.append(text(px(target) - 8, y + 1, f"dense + 5 = {target}", "fig-xs", "end"))
+
+    line_y = 62 + 150 - 26
+    body.append(line(px(union), 70, px(union), 62 + 150 - 8, "fig-axis", "4 3"))
+    body.append(text(px(union) + 8, line_y, f"union {union}", "fig-t"))
+    body.append(text(px(union) + 8, line_y + 13, "ceiling for any fusion", "fig-xs"))
+
+    body.append(
+        text(MARGIN, 240, f"The target sat {target - union} queries above the ceiling: it asked for queries that neither signal can retrieve at all.", "fig-xs")
+    )
+    body.append(text(MARGIN, 256, "The measured {0} leaves one more query — the one both signals missed — on the table.".format(achieved), "fig-xs"))
+
+    height = 272
+    label = (
+        f"Four bars over {rows} queries. bm25 alone found {bm25}, the dense signal {dense}, and their union - every "
+        f"query at least one of them retrieved in its top five - is {union}, which is the ceiling for any fusion of "
+        f"those two lists. The measured fusion found {achieved}. The dashed target of {target} sits above the ceiling, "
+        f"so it was unreachable by construction, not by tuning."
+    )
+    provenance = (
+        f"benchmarks/2026-11-29-M3-fusion.json — rows={rows}, hit_at_5.bm25={m['hit_at_5.bm25']}, "
+        f"hit_at_5.dense={m['hit_at_5.dense']}, hit_at_5.fused={m['hit_at_5.fused']}, hit_at_5.union={union}"
+    )
+    return svg(height, label, body, provenance)
+
+
+# ── figure: alpha, and the plateau it sits in (ch10) ──────────────────────────────────────────────
+def alpha_curve(m: dict[str, Any]) -> str:
+    """The curve the plateau rule was applied to, and the region where the rule stopped looking.
+
+    This is the *tune split*, not the full golden set: the rule "smallest alpha inside the maximum-hit@5 plateau" was
+    applied to the rows the choice is allowed to see, and the holdout was scored once afterwards. Plotting the
+    full-set curve here would show a different plateau (its maximum sits at the left edge of this one) and the
+    figure would appear to contradict the paragraph that cites it.
+    """
+    curve = m["weight_curve"]
+    best = float(m["alpha.best"])
+    plateau = [float(point["alpha"]) for point in curve if abs(float(point["hit_at_5"]) - max(float(p["hit_at_5"]) for p in curve)) < 1e-9]
+    plateau_hi = plateau[-1]
+
+    body: list[str] = []
+    body.append(text(MARGIN, 26, "THREE METRICS, ONE KNOB, AND A PLATEAU", "fig-cap"))
+    body.append(
+        text(MARGIN, 46, f"the tune split: alpha is the share of the fused score from the dense list, chosen at {best}", "fig-s")
+    )
+    body.append(rect(MARGIN, 62, WIDTH - 2 * MARGIN, 176, "fig-card"))
+
+    plot_x, plot_y = MARGIN + 46, 88
+    plot_w, plot_h = WIDTH - 2 * MARGIN - 96, 112
+    lo_y, hi_y = 0.15, 0.90
+
+    def px(value: float) -> float:
+        return plot_x + plot_w * value
+
+    def py(value: float) -> float:
+        return plot_y + plot_h * (1 - (value - lo_y) / (hi_y - lo_y))
+
+    # The plateau, drawn from the data rather than asserted: every alpha whose hit@5 equals the maximum.
+    band_x0, band_x1 = px(best), px(plateau_hi)
+    body.append(
+        f'  <rect x="{band_x0:.1f}" y="{plot_y:.1f}" width="{band_x1 - band_x0:.1f}" height="{plot_h:.1f}" '
+        f'fill="currentColor" fill-opacity=".08" stroke="none"/>'
+    )
+    body.append(text((band_x0 + band_x1) / 2, plot_y + 13, "the plateau", "fig-xs", "middle"))
+
+    body.append(line(plot_x, plot_y + plot_h, plot_x + plot_w, plot_y + plot_h, "fig-axis"))
+    body.append(line(plot_x, plot_y, plot_x, plot_y + plot_h, "fig-axis"))
+    for tick in (0.0, 0.2, 0.4, 0.6, 0.8, 1.0):
+        body.append(line(px(tick), plot_y + plot_h, px(tick), plot_y + plot_h + 4, "fig-axis"))
+        body.append(text(px(tick), plot_y + plot_h + 16, f"{tick:.1f}", "fig-xs", "middle"))
+    body.append(text(px(1.0) + 10, plot_y + plot_h + 16, "alpha", "fig-xs"))
+    for tick in (0.2, 0.4, 0.6, 0.8):
+        body.append(text(plot_x - 6, py(tick) + 3, f"{tick:.1f}", "fig-xs", "end"))
+
+    series = [
+        ("hit@5", "hit_at_5", "fig-line-grey", -4),
+        ("hit@1", "hit_at_1", "fig-line-lex", 4),
+        ("mrr", "mrr", "fig-line-dense", 4),
+    ]
+    for label, key, stroke, offset in series:
+        points = " ".join(f"{px(float(p['alpha'])):.1f},{py(float(p[key])):.1f}" for p in curve)
+        body.append(f'  <polyline class="{stroke}" points="{points}"/>')
+        for point in curve:
+            body.append(dot(px(float(point["alpha"])), py(float(point[key])), "fig-dot-lex", 2.4))
+        last = curve[-1]
+        body.append(text(px(float(last["alpha"])) + 8, py(float(last[key])) + offset, label, "fig-xs"))
+
+    body.append(
+        text(MARGIN, 256, "hit@5 reaches its maximum at the choice and stays there for the next two steps; hit@1 and MRR keep climbing past it — so the best alpha depends on which metric is the question.", "fig-xs")
+    )
+    body.append(
+        text(MARGIN, 270, "The rule takes the smallest alpha inside the plateau, which is the conservative end: it leans on the free signal whenever the data cannot separate the two.", "fig-xs")
+    )
+
+    height = 282
+    label = (
+        "hit@5, hit@1 and MRR against alpha on the tune split. hit@5 climbs to its maximum at the chosen alpha and "
+        "holds it for the next two steps before falling at the right edge, which is why the rule picks the left edge "
+        "of that plateau; hit@1 and MRR instead keep rising to the right, so a reader optimising them would choose "
+        "differently."
+    )
+    provenance = (
+        f"benchmarks/2026-11-29-M3-fusion.json — extras.weight_curve ({len(curve)} points, tune split), "
+        f"alpha.best={best}, plateau from the data: {plateau}"
+    )
+    return svg(height, label, body, provenance)
+
+
+# ── figure: quality against latency, one point per reranker (ch16) ────────────────────────────────
+def quality_latency(m: dict[str, Any]) -> str:
+    """Both axes at once: the cross-encoder's expensive point is also a worse point.
+
+    Two of the three pipelines sit at almost the same latency, so their labels are anchored on opposite sides of
+    their points rather than both to the right — at this scale an offset of eight pixels does not separate them.
+    """
+    conditions = m["conditions"]
+    body: list[str] = []
+    body.append(text(MARGIN, 26, "PAID FOR TWICE: SLOWER AND WORSE", "fig-cap"))
+    body.append(text(MARGIN, 46, "hit@5 against p95, one point per pipeline, seven held-out rows", "fig-s"))
+    body.append(rect(MARGIN, 62, WIDTH - 2 * MARGIN, 164, "fig-card"))
+
+    plot_x, plot_y = MARGIN + 58, 84
+    plot_w, plot_h = WIDTH - 2 * MARGIN - 138, 104
+    lo_y, hi_y = 0.64, 1.04
+    lo_ms, hi_ms = 25.0, 2000.0
+
+    def px(value: float) -> float:
+        return plot_x + plot_w * (math.log10(value) - math.log10(lo_ms)) / (math.log10(hi_ms) - math.log10(lo_ms))
+
+    def py(value: float) -> float:
+        return plot_y + plot_h * (1 - (value - lo_y) / (hi_y - lo_y))
+
+    body.append(line(plot_x, plot_y + plot_h, plot_x + plot_w, plot_y + plot_h, "fig-axis"))
+    body.append(line(plot_x, plot_y, plot_x, plot_y + plot_h, "fig-axis"))
+    for tick, label in ((30, "30 ms"), (100, "100 ms"), (300, "300 ms"), (1000, "1 s")):
+        body.append(line(px(tick), plot_y + plot_h, px(tick), plot_y + plot_h + 4, "fig-axis"))
+        body.append(text(px(tick), plot_y + plot_h + 16, label, "fig-xs", "middle"))
+    body.append(text(plot_x + plot_w + 16, plot_y + plot_h + 16, "p95", "fig-xs"))
+    for tick in (0.7, 0.8, 0.9, 1.0):
+        body.append(text(plot_x - 6, py(tick) + 3, f"{tick:.1f}", "fig-xs", "end"))
+    body.append(text(plot_x - 46, plot_y - 10, "hit@5", "fig-xs"))
+
+    points = [
+        ("fused+structural", "structural", "+ structural", "fig-dot-dense", "start", 8, 4),
+        ("fused+ce", "ce", "+ cross-encoder", "fig-dot-cost", "end", -10, 4),
+        # Below its own point: it shares a latency with the structural row, so above would collide with that row's
+        # number line at the same x.
+        ("fused", "fused", "fused", "fig-dot-lex", "start", 8, 20),
+    ]
+    for key, metric_suffix, label, dot_cls, anchor, dx, dy in points:
+        quality = float(conditions[key]["holdout"]["hit_at_5"])
+        latency = float(m[f"p95_ms.{metric_suffix}"])
+        body.append(dot(px(latency), py(quality), dot_cls, 4.2))
+        body.append(text(px(latency) + dx, py(quality) + dy, label, "fig-s", anchor))
+        shown = f"{latency / 1000:.2f} s" if latency >= 1000 else f"{latency:.1f} ms"
+        body.append(text(px(latency) + dx, py(quality) + dy + 13, f"{shown} · {quality:.2f}", "fig-xs", anchor))
+
+    ratio = float(m["p95_ms.ce"]) / float(m["p95_ms.structural"])
+    body.append(
+        text(MARGIN, 250, f"The cross-encoder moved down and to the right at once — a lower hit@5, {ratio:.0f} times the latency.", "fig-xs")
+    )
+    body.append(text(MARGIN, 264, "A reranker that is only dearer would be a trade. One that is dearer and worse is dominated on both axes, which is a different finding.", "fig-xs"))
+
+    height = 280
+    label = (
+        "Three pipelines placed by hit@5 and p95 on a logarithmic time axis. Fusion and fusion with the structural "
+        "prior sit at about thirty milliseconds, with the prior raising hit@5 to one; the cross-encoder sits at over "
+        "a second and lower than either, so it is slower and worse rather than stronger and dearer."
+    )
+    provenance = (
+        "benchmarks/2026-11-29-M5b-rerank.json — conditions[].holdout.hit_at_5 (7 rows) with "
+        f"p95_ms.fused={m['p95_ms.fused']}, p95_ms.structural={m['p95_ms.structural']}, p95_ms.ce={m['p95_ms.ce']}"
+    )
+    return svg(height, label, body, provenance)
+
+
 BUILDERS: dict[str, Any] = {
     "recall-latency": recall_latency,
     "two-clocks": two_clocks,
+    "ceiling": ceiling,
+    "alpha-curve": alpha_curve,
+    "quality-latency": quality_latency,
 }
 
 
@@ -258,20 +498,21 @@ def load_specs(root: Path) -> dict[str, dict[str, Any]]:
 
 
 def render_all(
-    benchmarks: dict[str, dict[str, Any]], specs: dict[str, dict[str, Any]], out_dir: Path
+    payloads: dict[str, dict[str, Any]], specs: dict[str, dict[str, Any]], out_dir: Path
 ) -> list[str]:
     out_dir.mkdir(parents=True, exist_ok=True)
     written: list[str] = []
     for name, spec in specs.items():
         milestone = spec["milestone"]
-        metrics = benchmarks.get(milestone)
-        if metrics is None:
+        payload = payloads.get(milestone)
+        if payload is None:
             raise KeyError(f"figure {name!r} names milestone {milestone}, which has no benchmark")
+        bench = Bench(payload.get("metrics", {}), payload.get("extras", {}), str(payload.get("__file__", "?")))
         builder = BUILDERS.get(spec["kind"])
         if builder is None:
             raise KeyError(f"figure {name!r} has unknown kind {spec['kind']!r}; known: {sorted(BUILDERS)}")
         try:
-            markup = builder(metrics)
+            markup = builder(bench)
         except KeyError as error:
             raise KeyError(f"figure {name!r} needs a metric the {milestone} benchmark does not have: {error}") from None
         (out_dir / f"{name}.svg").write_text(markup + "\n", encoding="utf-8")
@@ -284,9 +525,9 @@ def main(argv: list[str]) -> int:
     sys.path.insert(0, str(root / "scripts"))
     import inject_output
 
-    benchmarks = inject_output.load_benchmarks(root / "facts" / "benchmarks")
+    payloads = inject_output.load_payloads(root / "facts" / "benchmarks")
     out = root / "build" / "src" / "figures"
-    written = render_all(benchmarks, load_specs(root), out)
+    written = render_all(payloads, load_specs(root), out)
     print(f"rendered {len(written)} generated figure(s) into {out}: {', '.join(written)}")
     return 0
 

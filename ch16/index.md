@@ -33,6 +33,11 @@ questions in English.
 Note also that the stage-1 floor is applied to it like any other reranker — that is what keeps its damage
 from being worse. Even with the floor, it is the only condition that makes the top five *worse*.
 
+<figure class="book-figure">{{#include ../figures/16-quality-latency.svg}}</figure>
+
+*Figure 16.1 — hit@5 against p95, one point per pipeline: the cross-encoder is not a more expensive version of the
+same answer, it is a different and worse answer.*
+
 ## 16.3 Why: the domain, not the architecture
 
 A cross-encoder is not better than a bag of features in the abstract; it is better *at the distribution it

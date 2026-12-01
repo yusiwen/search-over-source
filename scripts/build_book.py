@@ -136,7 +136,9 @@ def main(argv: list[str] | None = None) -> int:
         (out / "figures").mkdir(parents=True, exist_ok=True)
         for asset in sorted(hand.glob("*.svg")):
             shutil.copy2(asset, out / "figures" / asset.name)
-    written = figures.render_all(benchmarks, figures.load_specs(root), out / "figures")
+    written = figures.render_all(
+        inject_output.load_payloads(root / "facts" / "benchmarks"), figures.load_specs(root), out / "figures"
+    )
 
     (out / "SUMMARY.md").write_text(summary(root), encoding="utf-8")
     parts = len(PARTS)

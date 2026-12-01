@@ -21,6 +21,11 @@ text, not a property of it.
 | `(path, body hash)` | yes | yes | **no** — two identical functions collide |
 | `(path, body hash, symbol)` | yes | **no** | yes |
 
+<figure class="book-figure">{{#include ../figures/11-identity-three-ways.svg}}</figure>
+
+*Figure 11.1 — the same edit seen through each candidate key: a line-range identity re-issues most of the file for
+an insertion nobody asked to re-embed, while a body hash holds every id still.*
+
 The chosen key is the third. Each column is a real cost:
 
 * **Body hash survives** a line shift, which is the whole point.

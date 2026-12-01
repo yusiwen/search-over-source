@@ -1,6 +1,6 @@
 # Figure plan
 
-> **Status**: 3 of 20 drawn — ch04, ch25, ch26. This file is repository material, not book content: it never
+> **Status**: 6 of 21 drawn — ch04, ch10 ×2, ch11, ch16, ch25, ch26. This file is repository material, not book content: it never
 > appears in the built site.
 >
 > **Rule**: a figure must be cheaper to author than the paragraph it replaces, and must carry a claim the prose
@@ -16,7 +16,7 @@ Two kinds, and the difference decides who writes it:
 A generated figure exists so that a picture cannot disagree with a number: the axes are computed from the
 benchmark file, and a metric that disappears fails the build instead of drawing a zero.
 
-## The twenty
+## The twenty-one
 
 **P0** — the chapter's argument does not stand without it. **P1** — added when the chapter is revised.
 
@@ -26,10 +26,11 @@ benchmark file, and a metric that disappears fails the build instead of drawing 
 | 2 | ch05 | `05-window-vs-symbol.svg` | two panels, same file | a fixed window cuts a function in half; a symbol-aligned span does not | drawn | P0 | todo |
 | 3 | ch08 | `08-vocabulary-gap.svg` | embedding space + two queries | when the words are not in the code, lexical returns nothing and dense returns neighbours | drawn | P0 | todo |
 | 4 | ch09 | `09-rrf-two-lists.svg` | two lists → ranks → merged | fusion uses rank positions because two score scales cannot be added | drawn | P0 | todo |
-| 5 | ch10 | `10-alpha-plateau.svg` | hit@5 against α | the "+5 points from fusion" target was arithmetically unreachable; the plateau is the truth | gen `weight_curve_full` | P0 | todo |
-| 6 | ch11 | `11-identity-three-ways.svg` | insert 5 lines, three identities | a line-range identity invalidates the whole file on the most common edit | drawn | P0 | todo |
+| 5 | ch10 | `10-ceiling.svg` | four bars + a ceiling line | the target sat above the union of the two lists, so no combiner could reach it | gen M3 `union` | P0 | **done** |
+| 5b | ch10 | `10-alpha-curve.svg` | three metrics against α | hit@5 plateaus and the rule takes its left edge; hit@1 and MRR disagree about the top | gen M3 `weight_curve` | P0 | **done** |
+| 6 | ch11 | `11-identity-three-ways.svg` | insert 5 lines, three identities | a line-range identity re-issues most of the file for an edit nobody asked to re-embed | drawn | P0 | **done** |
 | 7 | ch14 | `14-two-stage-funnel.svg` | pool → rerank → top slot | recall@10 and hit@1 are different questions; more fusion cannot fix the second | drawn | P0 | todo |
-| 8 | ch16 | `16-quality-vs-latency.svg` | scatter, one point per reranker | the cross-encoder is slower *and* worse here, not "stronger but dearer" | gen `conditions` | P0 | todo |
+| 8 | ch16 | `16-quality-latency.svg` | scatter, one point per reranker | the cross-encoder is slower *and* worse here, not "stronger but dearer" | gen M5b `conditions` | P0 | **done** |
 | 9 | ch18 | `18-two-clocks.svg` | cold process vs resident | how much of the cold number is interpreter start rather than query cost | gen M6b | P0 | todo |
 | 10 | ch23 | `23-stranger-sequence.svg` | install → index → first result → vectors | the ten-minute bar was a sequencing problem, not a speed problem | gen M8 | P0 | todo |
 | 11 | ch25 | `25-two-clocks.svg` | log time axis + batch strip | searchable at a tenth of a second, dense tens of seconds later, resumable | gen M8 | P0 | **done** |
@@ -61,6 +62,12 @@ decoration), ch27 (measurement hygiene, carried by the prose), ch28 (the ledger)
 6. digits are declared: generated figures name their benchmark, hand-authored ones say `<!-- numbers: definition -->`
    or `<!-- numbers: none -->` — a figure is a claim and obeys the rule the prose does.
 
-One more, learned the hard way: **a hand-authored SVG may not contain a blank line.** The include is an HTML
+Two more, learned while drawing these:
+
+- **a hand-authored SVG may not contain a blank line.** The include is an HTML
 block, and a blank line ends it — the rest of the SVG then leaks into the page as text, and mdBook reports it as
 `unclosed HTML tag <svg>`. The gate checks for it because the failure is silent in a browser until you look.
+- **a figure must plot the same split the paragraph cites.** The α curve exists twice in the M3 benchmark: the
+  tune-split curve (flat 0.6–0.8) and the full-set curve (maximum at 0.6, flat to the right). Drawing the second
+  beside a paragraph about the first makes the book look wrong. The figure now plots the tune split, which is the
+  curve the plateau rule was applied to, and derives the band from the data rather than asserting its edges.

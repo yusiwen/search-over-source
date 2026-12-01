@@ -38,6 +38,7 @@
 .fig-s    { fill: var(--fg, #24292e); font-size: 11.5px; opacity: .92; }
 .fig-n    { fill: var(--fg, #24292e); font-size: 12px; font-variant-numeric: tabular-nums; }
 .fig-xs   { fill: var(--fg, #24292e); font-size: 10px; opacity: .8; }
+.fig-mono { fill: var(--fg, #24292e); font-size: 11px; font-family: var(--mono-font, ui-monospace, SFMono-Regular, Menlo, monospace); }
 
 .fig-card  { fill: var(--quote-bg, #f0f2f5); stroke: var(--quote-border, #d0d7de); stroke-width: .8; }
 .fig-frame { fill: none; stroke: var(--quote-border, #d0d7de); stroke-width: .8; }

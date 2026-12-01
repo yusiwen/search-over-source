@@ -39,6 +39,28 @@ def load_benchmarks(directory: Path) -> dict[str, dict[str, float | int]]:
     return latest
 
 
+def load_payloads(directory: Path) -> dict[str, dict]:
+    """The whole benchmark file per milestone, latest wins.
+
+    Placeholders only need `metrics`; figures also need `extras`, where the curves live (a weight sweep, a set of
+    conditions). Keeping one loader with one ordering rule means a figure and a sentence can never read two
+    different runs.
+    """
+    latest: dict[str, dict] = {}
+    for path in sorted(directory.glob("*.json")):
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        milestone = payload.get("milestone")
+        if not milestone:
+            continue
+        date = str(payload.get("date", ""))
+        current = latest.get(milestone)
+        if current is None or date >= str(current.get("__date__", "")):
+            payload["__date__"] = date
+            payload["__file__"] = path.name
+            latest[milestone] = payload
+    return latest
+
+
 def render(text: str, benchmarks: dict[str, dict[str, float | int]], where: str) -> str:
     def substitute(match: re.Match[str]) -> str:
         milestone, key = match.group(1), match.group(2)

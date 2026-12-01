@@ -25,12 +25,10 @@ The ceiling is not a property of the fusion function; it is a property of the in
 promote chunks that at least one signal already retrieved. The union of the two signals' top-five sets is
 **{{bench:M3#hit_at_5.union}} of 32** queries, so no combiner can exceed that, no matter how clever:
 
-```
-dense alone      26 / 32      <- already 0.812
-bm25 alone       16 / 32      <- its unique contribution is small
-union            28 / 32      <- the hard ceiling for ANY fusion
-measured best    27 / 32      <- one short of the union, and that gap is "lost 2, gained 1"
-```
+<figure class="book-figure">{{#include ../figures/10-ceiling.svg}}</figure>
+
+*Figure 10.1 — the pool is the ceiling: the dashed bar is what the gate asked for, and it sits above the union of
+the two lists, so no weighting of them could ever reach it.*
 
 Asking fusion for five points over the best single signal was asking it to invent two queries that
 neither signal can find. The target was written before the signals were measured, by assuming they were
@@ -47,6 +45,12 @@ holdout is scored once, with the chosen α, and reported.
 **A plateau rule instead of a maximum.** The tune-split curve is flat over α ∈ `[0.6, 0.8]` at the same hit@5. Picking the argmax of a flat region is picking noise, so the rule is: *smallest α inside the
 maximum-hit@5 plateau.* That biases toward the free signal (BM25) whenever the data cannot tell the two
 apart, which is the conservative choice. The α that survived is {{bench:M3#alpha.best}}.
+
+<figure class="book-figure">{{#include ../figures/10-alpha-curve.svg}}</figure>
+
+*Figure 10.2 — three metrics against the same knob, on the split the choice was allowed to see: hit@5 reaches its
+maximum and holds it for two more steps, while hit@1 and MRR keep rising to the right of the choice — which is why
+"the best α" has two answers depending on the question.*
 
 The result generalises: fused hit@5 on the holdout is {{bench:M3#hit_at_5.fused_holdout}}, against
 {{bench:M3#hit_at_5.bm25_holdout}} for BM25 and {{bench:M3#hit_at_5.dense_holdout}} for dense. On seven

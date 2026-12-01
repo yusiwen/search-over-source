@@ -18,3 +18,21 @@ name = "25-two-clocks"
 kind = "two-clocks"
 milestone = "M8"
 chapter = "ch25"
+
+[[figure]]
+name = "10-ceiling"
+kind = "ceiling"
+milestone = "M3"
+chapter = "ch10"
+
+[[figure]]
+name = "10-alpha-curve"
+kind = "alpha-curve"
+milestone = "M3"
+chapter = "ch10"
+
+[[figure]]
+name = "16-quality-latency"
+kind = "quality-latency"
+milestone = "M5"
+chapter = "ch16"
