@@ -17,10 +17,7 @@ wrong, it is answering a different question.*
 
 The remedy is a signal that compares meaning rather than spelling:
 
-| signal | hit@5 | MRR |
-|---|---:|---:|
-| BM25 (M2) | {{bench:M3#hit_at_5.bm25}} | {{bench:M3#mrr.bm25}} |
-| dense, cosine over chunk embeddings | {{bench:M3#hit_at_5.dense}} | {{bench:M3#mrr.dense}} |
+<!-- facts: ch08-four-signals -->
 
 Thirty-one hit@5 points from one added signal, with the lexical layer untouched underneath. The
 thirteen misses of M2 became three: only `q16`, `q28`, `q29` survive.
@@ -47,9 +44,11 @@ the embedded text.
 
 ## 8.3 The bill
 
+<!-- table: mixed — a comparison whose rows are questions about the trade-off, not a series of one metric; the cold-index cells come from M8, the latency cells from M3 -->
+
 | | BM25 only | with dense |
 |---|---:|---:|
-| cold index (1,734 chunks) | 84 ms | 45 s |
+| cold index ({{bench:M8#chunks}} chunks) | {{bench:M8#index_lexical_ms}} ms | {{bench:M8#embed_s}} s |
 | query latency p95 | {{bench:M3#p95_ms.bm25}} ms | {{bench:M3#p95_ms.dense}} ms |
 | dependencies | none | ONNX runtime + a bundled model |
 | works with no network ever? | yes | yes, once the weights are cached |

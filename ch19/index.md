@@ -25,6 +25,8 @@ destructive without consequence — an agent that edits your working tree is a b
 Both policies run the same loop. The numbers below are from the model-driven run — a local SGLang endpoint
 (Qwen3.8-27B, temperature `0`), not a scripted stand-in:
 
+<!-- table: argument — a trace of one task, not a data series: each row answers a different question, and the answer is the shape of the workflow -->
+
 | | |
 |---|---|
 | located the target | rank {{bench:M6#located_rank}} of the `find` result |

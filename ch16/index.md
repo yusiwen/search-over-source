@@ -16,11 +16,7 @@ same untouched holdout.
 
 ## 16.2 The result
 
-| condition | hit@5 | MRR | p95 |
-|---|---:|---:|---:|
-| fusion | {{bench:M5#hit_at_5.fused}} | {{bench:M5#mrr.fused}} | {{bench:M5#p95_ms.fused}} ms |
-| + structural (floor) | {{bench:M5#hit_at_5.structural}} | {{bench:M5#mrr.structural}} | {{bench:M5#p95_ms.structural}} ms |
-| + cross-encoder | {{bench:M5#hit_at_5.ce}} | {{bench:M5#mrr.ce}} | {{bench:M5#p95_ms.ce}} ms |
+<!-- facts: ch16-conditions -->
 
 The cross-encoder moves hit@5 by {{bench:M5#hit_at_5_delta.ce}} — the largest regression in this milestone —
 and costs {{bench:M5#p95_ms.ce}} ms per

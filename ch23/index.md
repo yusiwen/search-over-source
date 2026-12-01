@@ -10,12 +10,17 @@ from a lie into a formality.
 Measured on the development machine, on the `psf/requests` corpus, with the tool installed as a tool rather
 than run from a checkout:
 
+<!-- table: mixed — a timeline of one install-to-answer run: the steps are prose and only a few of the times are measurements this book recorded, so it is not a data series -->
+
 | step | measured |
 |---|---|
-| `uv tool install` (wheel, dependencies cached) | eleven seconds |
+| `uv tool install` (wheel, dependencies cached) | {{bench:M8e#install_s}} s |
 | `stope index requests` ({{bench:M8#files}} files, {{bench:M8#chunks}} chunks) | **{{bench:M8#index_lexical_ms}} ms** |
 | `stope find "how are redirects followed"`, cold process | **{{bench:M8#cold_cli_ms}} ms** |
 | the query itself | {{bench:M8#first_result_ms}} ms |
+
+The install row is the median of three runs with a warm dependency cache, which is what its label says; a cold
+cache took {{bench:M8e#install_cold_s}} s on the same machine, most of it building the wheel.
 
 Against a six-hundred-second bar. The interesting part is not that it passes; it is *why* it passes, because
 the same tool a milestone ago would have taken minutes for step two — and the milestone before that would

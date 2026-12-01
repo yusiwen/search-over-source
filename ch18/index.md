@@ -9,10 +9,7 @@ and what a long-running process has to survive.
 
 Same index, same queries, same machine:
 
-| | p50 | p95 |
-|---|---:|---:|
-| resident MCP server, {{bench:M6#queries}} queries over pipes | {{bench:M6#mcp_p50_ms}} ms | {{bench:M6#mcp_p95_ms}} ms |
-| one-shot CLI invocation per query | {{bench:M6#cli_p50_ms}} ms | {{bench:M6#cli_p95_ms}} ms |
+<!-- facts: ch18-mcp-vs-cli -->
 
 {{bench:M6#resident_speedup}} times. The difference is not the search — it is the interpreter start plus
 the 285 ms model load, paid again for every question because the process that knew the answer exited.

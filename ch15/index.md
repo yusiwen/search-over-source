@@ -42,10 +42,7 @@ a test *of* that function.
 The signal that does distinguish them is the path — the most obvious fact about a chunk, and the one the
 model was ignoring. With `test_path` in the prior:
 
-| | hit@5 | MRR |
-|---|---:|---:|
-| fusion | {{bench:M5#hit_at_5.fused}} | {{bench:M5#mrr.fused}} |
-| **+ structural, six features** | **{{bench:M5#hit_at_5.structural}}** | **{{bench:M5#mrr.structural}}** |
+<!-- facts: ch15-rerank -->
 
 One feature, and the case a user tries first stops being wrong. (The five-feature numbers are in the
 superseded r1 benchmark, `2026-11-29-M5-rerank.json`, which stays in the repository for exactly this
@@ -79,13 +76,7 @@ degenerate into ignoring retrieval. The selection rule is the same one M3 used f
 
 > **hit@5 is the constraint** (stay on its best plateau), **MRR is the objective** (maximise inside it).
 
-| λ | tune hit@5 | tune MRR |
-|---:|---:|---:|
-| `0.0` (fusion) | {{bench:M5#tune_hit_at_5.0_0}} | {{bench:M5#tune_mrr.0_0}} |
-| `0.5` | {{bench:M5#tune_hit_at_5.0_5}} | {{bench:M5#tune_mrr.0_5}} |
-| `1.0` | {{bench:M5#tune_hit_at_5.1_0}} | {{bench:M5#tune_mrr.1_0}} |
-| **`2.0` (chosen)** | {{bench:M5#tune_hit_at_5.2_0}} | {{bench:M5#tune_mrr.2_0}} |
-| `3.0` | {{bench:M5#tune_hit_at_5.3_0}} | {{bench:M5#tune_mrr.3_0}} |
+<!-- facts: ch15-lambda-sweep -->
 
 The choice sits on the **edge** of its plateau, and that deserves a sentence rather than a silent table:
 at `3.0` the tune MRR is still rising while hit@5 has already fallen. "Maximise MRR" reads the same table
@@ -107,10 +98,7 @@ fix became a constraint rather than a weight:
 
 At the shipped strength the constraint is not decorative — it is worth one question:
 
-| | hit@5 | MRR |
-|---|---:|---:|
-| + structural, no floor | {{bench:M5#hit_at_5.structural_nofloor}} | {{bench:M5#mrr.structural_nofloor}} |
-| **+ structural, floor** | **{{bench:M5#hit_at_5.structural}}** | **{{bench:M5#mrr.structural}}** |
+<!-- facts: ch15-floor -->
 
 It costs the difference between {{bench:M5#mrr.structural_nofloor}} and {{bench:M5#mrr.structural}} of MRR
 and protects exactly the case the features cannot see: a correct chunk that does not name what the user

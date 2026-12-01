@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "milestone": "M8e",
+  "date": "2026-12-01",
+  "tool": {
+    "name": "stope",
+    "version": "0.9.0",
+    "index_schema": 5
+  },
+  "corpus": {
+    "name": "the tool itself as the installable artifact",
+    "note": "no corpus is read; this measures the install step only"
+  },
+  "host": {
+    "cpu": "NVIDIA DGX Spark (GB10), aarch64",
+    "python": "3.14.9",
+    "note": "uv from mise; dependency cache warm"
+  },
+  "metrics": {
+    "install_s": 0.26,
+    "install_cold_s": 3.06,
+    "install_runs": 3,
+    "install_samples_s": [
+      0.25,
+      0.27,
+      0.26
+    ]
+  },
+  "gate": {
+    "assertion": "a cached install finishes in under a second",
+    "threshold": "install_s <= 1.0",
+    "status": "pass"
+  },
+  "limitations": {
+    "cache": "the dependency cache was warm, so this excludes downloading the wheel's dependencies; the first run on a machine with no cache took 3.06 s building the wheel and still reused the dependency cache",
+    "single_host": "one machine, three runs; the spread between runs is 0.02 s, smaller than any claim the book makes from it",
+    "quote": "ch23 used to say 'eleven seconds', which was true of a cold cache on another day and was not what the table's own label 'dependencies cached' claimed"
+  },
+  "extras": {
+    "command": "uv tool install --force . (UV_TOOL_DIR and UV_TOOL_BIN_DIR in a scratch directory, so the machine's tool list is untouched)"
+  }
+}

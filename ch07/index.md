@@ -6,14 +6,7 @@ change — and the two places where the measurement lies if you read it careless
 
 ## 7.1 The numbers, side by side
 
-| Metric | M1 (paragraph windows) | M2 (AST) | Δ |
-|---|---:|---:|---:|
-| hit@5 | {{bench:M1#hit_at_5.bm25}} | {{bench:M2#hit_at_5.bm25}} | {{delta:M2#hit_at_5.bm25|M1#hit_at_5.bm25}} |
-| MRR | {{bench:M1#mrr.bm25}} | {{bench:M2#mrr.bm25}} | {{delta:M2#mrr.bm25|M1#mrr.bm25}} |
-| chunks in the index | {{bench:M1#chunks}} | {{bench:M2#chunks}} | {{delta:M2#chunks|M1#chunks}} |
-| query latency p95 | {{bench:M1#p95_ms}} ms | {{bench:M2#p95_ms}} ms | slightly faster |
-| parse coverage | — | {{bench:M2#coverage.files}} | (see §7.3) |
-| boundary integrity | not checked | {{bench:M2#boundary_ok}} | new gate |
+<!-- facts: ch07-m1-vs-m2 -->
 
 A 9-point jump from an index that got *smaller*. That is the signature of a correctness fix rather than
 a tuning fix: tuning usually buys points by spending something (more chunks, more latency, more money).

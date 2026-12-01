@@ -25,11 +25,7 @@ The formula is checked by hand in `tests/test_fusion.py`: a chunk that is second
 
 ## 9.2 What the fusion actually did
 
-| | hit@5 | MRR |
-|---|---:|---:|
-| BM25 | {{bench:M3#hit_at_5.bm25}} | {{bench:M3#mrr.bm25}} |
-| dense | {{bench:M3#hit_at_5.dense}} | {{bench:M3#mrr.dense}} |
-| fused (α = {{bench:M3#alpha.best}}) | {{bench:M3#hit_at_5.fused}} | {{bench:M3#mrr.fused}} |
+<!-- facts: ch09-fusion-gain -->
 
 Three points over the best single signal on hit@5 — and **seven points *worse* on MRR**. That second
 number is the interesting one, and it is not a bug.

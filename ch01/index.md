@@ -31,9 +31,11 @@ benchmark output.
 
 ## 1.4 The two corpora
 
+<!-- table: mixed — two corpora described in prose; the two sizes that come from a benchmark are placeholders and the repository's own file count is a fact you can check with git ls-files -->
+
 | Corpus | Size | Role |
 |---|---|---|
-| `psf/requests` @`3c7baaa` | 130 tracked files, 94 indexed, 2,187 chunks | the reproducible baseline; small enough to check by hand |
+| `psf/requests` @`3c7baaa` | 130 tracked files, {{bench:M8#files}} indexed, {{bench:M1#chunks}} chunks | the reproducible baseline; small enough to check by hand |
 | A private wiki export | ~2,400 markdown files, 577 MB, CJK paths, unbalanced parentheses in directory names | stress test; **never quoted, only aggregated** |
 
 The first corpus is where every published number comes from — you can clone it and reproduce the run.

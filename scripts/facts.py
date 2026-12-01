@@ -26,6 +26,12 @@ from typing import Any
 
 MARKER = re.compile(r"^<!-- facts: (?P<name>[A-Za-z0-9_.-]+) -->$", re.MULTILINE)
 CELL = re.compile(r"\{([A-Za-z0-9_.]+)\}")
+#: `{delta:key}` is the row's metric minus the same metric in the table's `compare` milestone — the table version of
+#: `{{delta:A#k|B#k}}`, computed in one place so a difference can never be typed.
+DELTA_CELL = re.compile(r"\{delta:([A-Za-z0-9_.]+)\}")
+#: `{M7:key}` pins one cell to another milestone. ch25's projection column is M7's ten-thousand-file estimate next to
+#: M8's measurement on this corpus; without this, a table that compares two milestones could not be injected at all.
+QUALIFIED_CELL = re.compile(r"\{([A-Za-z]+[0-9]+):([A-Za-z0-9_.]+)\}")
 ROOT = Path(__file__).resolve().parent.parent
 
 
@@ -55,6 +61,15 @@ def render_table(table: dict[str, Any], benchmarks: dict[str, dict[str, Any]], w
     metrics = benchmarks.get(milestone)
     if metrics is None:
         raise KeyError(f"{where}: table {table['name']!r} names milestone {milestone}, which has no benchmark")
+    compare = table.get("compare")
+    before = benchmarks.get(compare) if compare else None
+    if compare and before is None:
+        raise KeyError(f"{where}: table {table['name']!r} compares against {compare}, which has no benchmark")
+
+    def value(source: dict[str, Any], key: str, label: str) -> float:
+        if key not in source:
+            raise KeyError(f"{where}: table {table['name']!r} wants {label}#{key}, which is not in the benchmark")
+        return float(source[key])
 
     def cell(text: str) -> str:
         def substitute(match: re.Match[str]) -> str:
@@ -63,12 +78,36 @@ def render_table(table: dict[str, Any], benchmarks: dict[str, dict[str, Any]], w
                 raise KeyError(f"{where}: table {table['name']!r} wants {milestone}#{key}, which is not in the benchmark")
             return str(metrics[key])
 
+        def difference(match: re.Match[str]) -> str:
+            """A difference between two benchmarks is still a claim — compute it, never type it."""
+            if not compare:
+                raise KeyError(
+                    f"{where}: table {table['name']!r} uses a delta without naming `compare = \"<milestone>\"`"
+                )
+            key = match.group(1)
+            change = value(metrics, key, milestone) - value(before, key, compare)
+            sign = "+" if change >= 0 else "\u2212"
+            return f"{sign}{abs(change):.3f}".rstrip("0").rstrip(".")
+
+        def qualified(match: re.Match[str]) -> str:
+            other, key = match.groups()
+            source = benchmarks.get(other) or {}
+            if key not in source:
+                raise KeyError(f"{where}: table {table['name']!r} wants {other}#{key}, which is not in the benchmark")
+            # Keep the benchmark's own rendering: `chunks` is an int there and 2187.0 in a table reads like a measurement
+            # where 2187 reads like a count.
+            return str(source[key])
+
+        text = DELTA_CELL.sub(difference, text)
+        text = QUALIFIED_CELL.sub(qualified, text)
         return CELL.sub(substitute, text)
 
-    lines = ["| " + " | ".join(table["header"]) + " |"]
-    lines.append("|" + "|".join(table["align"]) + "|")
-    for row in table["rows"]:
-        lines.append("| " + " | ".join(cell(str(value)) for value in row) + " |")
+    def line(cells: list[str]) -> str:
+        # `|  |` for an empty leading cell reads as a typo in the source; the book's tables say `| |`.
+        return ("| " + " | ".join(cells) + " |").replace("|  |", "| |")
+
+    lines = [line(list(table["header"])), "|" + "|".join(table["align"]) + "|"]
+    lines.extend(line([cell(str(item)) for item in row]) for row in table["rows"])
     return "\n".join(lines)
 
 
@@ -88,54 +127,86 @@ def chapters(root: Path) -> list[Path]:
     return sorted(root.glob("home/index.md")) + sorted(root.glob("ch*/index.md"))
 
 
-#: A table whose shape *is* the argument declares itself. The promise is that its numerals are placeholders: the
-#: prose in the cells is reasoning, which belongs in the page rather than in a data file.
-ARGUMENT = re.compile(r"<!--\s*table:\s*argument\s*[—-]\s*(?P<reason>[^>]{16,})-->")
+#: A table that cannot be injected declares itself, with a reason: `argument` when the cells argue, `mixed` when the
+#: rows are questions rather than a series of one metric. Either way the promise is the same — every numeral in it is
+#: a placeholder — and the gate holds the table to it.
+DECLARED = re.compile(r"<!--\s*table:\s*(?P<kind>argument|mixed|definition)\s*[—-]\s*(?P<reason>[^>]{16,})-->")
 DECIMAL = re.compile(r"(?<![\w.])\d+\.\d+(?![\w.])")
+#: `84 ms` and `45 s` used to sit in a table of placeholders: the number lint only looks for decimals, so an integer
+#: with a unit slipped past it for three milestones. In a table, a number attached to a unit is a measurement.
+UNIT_NUMBER = re.compile(r"(?<![\w.])\d[\d,]*\s?(?:ms|s|min|minutes|seconds|chunks|files|MB|%)")
 PLACEHOLDER = re.compile(r"\{\{(?:bench|delta):[^}]+}}")
+SECTION_REF = re.compile(r"§\d+(?:\.\d+)*")
+FIGURE_REF = re.compile(r"\bFigure\s+\d+\.\d+")
+TABLE_ROW = re.compile(r"^\|.*\|$")
+
+
+def _tables(lines: list[str]) -> list[tuple[int, list[str]]]:
+    """Every markdown table in a chapter, as (header line number, rows)."""
+    found: list[tuple[int, list[str]]] = []
+    index = 0
+    while index < len(lines):
+        if TABLE_ROW.match(lines[index]) and index + 1 < len(lines) and set(lines[index + 1].replace("|", "").strip()) <= set("-: "):
+            start = index
+            block: list[str] = []
+            while index < len(lines) and TABLE_ROW.match(lines[index]):
+                block.append(lines[index])
+                index += 1
+            found.append((start, block))
+        else:
+            index += 1
+    return found
+
+
+def _declared_above(lines: list[str], header: int) -> re.Match[str] | None:
+    for back in range(header - 1, max(header - 4, -1), -1):
+        found = DECLARED.search(lines[back])
+        if found:
+            return found
+        if lines[back].strip():
+            continue
+    return None
 
 
 def check_argument_tables(root: Path) -> list[str]:
-    """A declared argument table must keep its side of the bargain: no bare numeral, at least one placeholder.
+    """Every table in the book is either injected from data, or declares itself and keeps its numerals as placeholders.
 
-    Undeclared inline tables are not errors here. Almost every chapter has one — a three-row table reads better where
-    it is than in a spec file — and the thing that actually goes stale, the numbers, is already covered: the number
-    lint refuses a bare decimal anywhere in the page, table or prose. What is not covered is the *rule* in the
-    charter that tables live in facts/tables.toml; the umbrella repository records that gap rather than this script
-    pretending otherwise.
+    This was the gap G9 named: seventeen tables carried their numbers inline through placeholders. The numbers could
+    not drift — the lint refuses a bare decimal — but the charter's rule that a table is rendered from data was true of
+    two tables out of nineteen. Eleven of them were pure data and moved into facts/tables.toml; the remaining four are
+    a trace, an acceptance judgement, a timeline and a mixed-milestone comparison, and each now says so.
     """
     problems: list[str] = []
     for chapter in sorted(root.glob("ch*/index.md")) + sorted(root.glob("appx/*.md")):
         lines = chapter.read_text(encoding="utf-8").splitlines()
-        for index, line in enumerate(lines):
-            found = ARGUMENT.search(line)
-            if not found:
+        for header, block in _tables(lines):
+            text = "\n".join(block)
+            # A section or figure reference is not a numeral: `§17.3` and `Figure 3.1` were being read as decimals.
+            text = SECTION_REF.sub("", FIGURE_REF.sub("", text))
+            declared = _declared_above(lines, header)
+            has_number = bool(PLACEHOLDER.search(text) or DECIMAL.search(text) or UNIT_NUMBER.search(text))
+            if not has_number:
+                continue  # prose in a grid: nothing can go stale
+            if declared is None:
+                problems.append(
+                    f"{chapter}:{header + 1}: table carries numbers but is neither injected "
+                    f"(<!-- facts: name -->) nor declared (<!-- table: argument|mixed — reason -->)"
+                )
                 continue
-            if not found.group("reason"):
-                problems.append(f"{chapter}:{index + 1}: table:argument needs a reason after an em dash")
-                continue
-            rows: list[str] = []
-            cursor = index + 1
-            while cursor < len(lines) and not lines[cursor].startswith("|"):
-                if lines[cursor].strip():
-                    break
-                cursor += 1
-            while cursor < len(lines) and lines[cursor].startswith("|"):
-                rows.append(lines[cursor])
-                cursor += 1
-            if not rows:
-                problems.append(f"{chapter}:{index + 1}: table:argument declaration is not followed by a table")
-                continue
-            bare = [match.group(0) for row in rows for match in DECIMAL.finditer(PLACEHOLDER.sub("", row))]
+            declared_bare = PLACEHOLDER.sub("", text)
+            # Only decimals, and only when the table claims its numbers came from benchmarks: a `definition` table's
+            # numerals are the grid or the threshold itself (`0.0` → `1.0` in steps of `0.1`), so there is nothing to
+            # hold them to — the reason line is the reader's check that they were not lifted from a run.
+            bare = DECIMAL.findall(declared_bare) if declared.group("kind") != "definition" else []
             if bare:
                 problems.append(
-                    f"{chapter}:{index + 1}: declared an argument table but carries bare numerals {bare[:3]} — "
-                    f"every number in it must be a {{{{bench:…}}}} placeholder"
+                    f"{chapter}:{header + 1}: declared a hand-written table but carries bare numerals "
+                    f"{sorted(set(bare))[:3]} — every number in it must be a benchmark placeholder"
                 )
-            if not any(PLACEHOLDER.search(row) for row in rows):
+            if declared.group("kind") in ("argument", "mixed") and not PLACEHOLDER.search(text):
                 problems.append(
-                    f"{chapter}:{index + 1}: declared an argument table with no placeholders at all — "
-                    f"if it carries no number, it is prose and does not need the declaration"
+                    f"{chapter}:{header + 1}: declared {declared.group('kind')} but carries no placeholder — "
+                    f"a table of numbers that cannot be injected is declared `definition`, or the numbers move to data"
                 )
     return problems
 

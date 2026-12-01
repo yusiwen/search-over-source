@@ -8,6 +8,8 @@ only one of them is a correction.
 
 Before touching the gate, I tried to make fusion earn it. A sweep over the plausible space:
 
+<!-- table: definition — the sweep grid: what was varied and over which values, chosen before any run, nothing measured -->
+
 | what was varied | values |
 |---|---|
 | fusion recipe | reciprocal rank fusion; min-max score fusion |

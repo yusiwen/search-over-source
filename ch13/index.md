@@ -8,13 +8,7 @@ embedded and milliseconds spent.
 Twenty one-line edits, each inserted inside a function in a different file of the sandbox, re-indexed
 after every edit. Both granularities run over the same edits, in their own copy of the tree:
 
-| | chunk granularity | file granularity (M1–M3) |
-|---|---:|---:|
-| chunks in the files edited | {{bench:M4#chunks_in_touched.chunk}} | {{bench:M4#chunks_in_touched.chunk}} |
-| chunks actually embedded | **{{bench:M4#chunks_embedded.chunk}}** | {{bench:M4#chunks_embedded.file}} |
-| re-embedding ratio | **{{bench:M4#reembed_ratio.chunk}}** | {{bench:M4#reembed_ratio.file}} |
-| mean time per edit | {{bench:M4#mean_ms.chunk}} ms | {{bench:M4#mean_ms.file}} ms |
-| p95 time per edit | {{bench:M4#p95_ms.chunk}} ms | — |
+<!-- facts: ch13-reuse-by-identity -->
 
 {{bench:M4#ratio_speedup}} times fewer embeddings for the same edit. The p95 tells the honest tail: some
 edits land in a module chunk as well as the function chunk, so the cost is not always exactly one.
@@ -55,6 +49,8 @@ file hash was the only thing being consulted.
 
 Reuse is bounded by the identity chosen in chapter 11, and the boundaries are worth naming before a user
 finds them:
+
+<!-- table: definition — the cost of four kinds of edit under a content-addressed key: 0, 1 or a whole file is decided by the key, not measured here -->
 
 | change | cost | why |
 |---|---|---|

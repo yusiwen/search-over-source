@@ -9,10 +9,7 @@ rather than about the embedder.
 
 A repository has two readiness times, and a tool can only promise them separately:
 
-| clock | `psf/requests` | projected, large repository |
-|---|---|---|
-| **searchable** (lexical index, chunk boundaries, FTS) | {{bench:M8#index_lexical_ms}} ms | seconds |
-| **dense-ready** (every chunk has a vector) | {{bench:M8#embed_s}} s | {{bench:M7#embed_time_10k_files_min}} minutes |
+<!-- facts: ch25-two-clocks -->
 
 <figure class="book-figure">{{#include ../figures/25-two-clocks.svg}}</figure>
 

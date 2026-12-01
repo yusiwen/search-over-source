@@ -16,11 +16,7 @@ about by hand, real enough that its structure is not a toy.
 We wrote 32 questions a colleague would actually ask, and for each one noted the file and the line span
 that answers it. Then we ran ripgrep, taking up to four content words per question:
 
-| | measured |
-|---|---|
-| Questions whose answering file ripgrep lists at all | {{bench:M1#found_rate.rg}} |
-| Files ripgrep lists per question, on average | {{bench:M1#mean_files_listed.rg}} |
-| Rank of the answering file in ripgrep's own listing (hit@5) | {{bench:M1#hit_at_5.rg}} |
+<!-- facts: ch02-found-rate -->
 
 That first number is the honest tribute to grep: **it found the file every single time.** Nothing was
 missing. The second number is the problem. Sixty-five files per question, in traversal order, with the

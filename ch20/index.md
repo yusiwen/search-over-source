@@ -77,10 +77,7 @@ A second language is only usable if the *retrieval* instrument works on it, so t
 same way: a script picks symbols a Go developer would search for, takes the span **from the chunker**, and
 writes rows. Ten rows, no hand-typed line numbers, so the set survives a re-chunk:
 
-| | hit@1 | hit@5 | MRR |
-|---|---:|---:|---:|
-| BM25 on {{bench:M7#go_rows}} Go queries | {{bench:M7#hit_at_1.go_bm25}} | {{bench:M7#hit_at_5.go_bm25}} | {{bench:M7#mrr.go_bm25}} |
-| fused + structural | — | {{bench:M7#hit_at_5.go_fused}} | {{bench:M7#mrr.go_fused}} |
+<!-- facts: ch20-go-signals -->
 
 Parse coverage is {{bench:M7#go_chunked_ratio}} of gin's Go files with boundary integrity clean
 ({{bench:M7#go_boundary_ok}}), which is the same bar chapter 6 set for Python.

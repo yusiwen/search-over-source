@@ -67,11 +67,7 @@ Both fixes are visible in the numbers: coverage went from `134%` to `100%` on gi
 Two repositories in one index — `requests` (Python, 94 files) and `gin` (Go, 119 files) — {{bench:M7#repos}}
 repos, 4,046 chunks:
 
-| scoring the Python golden set | hit@5 |
-|---|---:|
-| single-repo index (M5 baseline) | {{bench:M5#hit_at_5.structural}} |
-| two repos, filtered with `--repo requests` | {{bench:M7#hit_at_5.requests_multirepo}} |
-| two repos, no filter | {{bench:M7#hit_at_5.requests_unfiltered}} |
+<!-- facts: ch21-repo-scope -->
 
 The unfiltered number is {{bench:M7#hit_at_5.requests_unfiltered}} for a Python question in an index that also
 contains Go — Go chunks compete for the top slots and a few of them win. That is not a bug; it is what

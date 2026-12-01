@@ -1,16 +1,28 @@
 # Tables the book does not write by hand.
 #
-# A chapter places `<!-- facts: <name> -->` on its own line and the build substitutes the table below. The source
+# A chapter places `<!-- facts: name -->` on its own line and the build substitutes the table below. The source
 # therefore contains no table at all — not even a generated one — which is stronger than the reference book's
 # "render into the source and verify it still matches": here there is nothing that *can* drift, because the source
 # has no rows to be stale.
 #
-# A cell is either literal text or `{metric}` resolved against the named milestone's benchmark file. A missing
-# metric is a build failure, not a blank cell.
+# A cell is either literal text or a metric resolved against the named milestone's benchmark file: `{key}` for the
+# table's own milestone, `{M7:key}` to pin one cell elsewhere, `{delta:key}` for this table's milestone minus its
+# `compare`. A missing metric is a build failure, not a blank cell.
 #
-# When NOT to add a table here: if the rows are prose (ch22's acceptance table explains each bar in a sentence,
-# ch28's ledger argues with its columns), it stays hand-written. Moving an argument into a data file does not make
-# it verifiable; it only moves it away from the reader.
+# Every table in the book is one of three things, and the gate insists on the choice:
+#
+#   data        rendered from here. One representative per condition, one metric per column — if a table's rows are
+#               a series of measurements, it belongs in this file and nowhere else.
+#   argument    `<!-- table: argument — reason -->`. The cells argue: a bar, a measurement, a verdict; a trace of one
+#               task where each row answers a different question. Its numbers must still be placeholders.
+#   mixed       `<!-- table: mixed — reason -->`. Rows are questions or steps, and the table spans more than one
+#               milestone, so it cannot be injected; its numbers must still be placeholders.
+#   definition  `<!-- table: definition — reason -->`. The numbers are the design — a sweep grid, a threshold, the
+#               structural cost of an edit — chosen before any run. Nothing to hold them to; the reason is the check.
+#
+# The point of the split is that a reader can tell which kind they are looking at, and the gate can tell whether the
+# numbers in it can go stale. Before this rule, two tables were rendered from data and seventeen carried numbers
+# inline; the eleven that were really data are now here.
 
 [[table]]
 name = "corpus-comparison"
@@ -31,4 +43,153 @@ rows = [
   ["32", "{recall_at_10_1m_ef32}", "{p95_ms_1m_ef32} ms"],
   ["64", "{ann_recall_at_10_1m}", "{ann_p95_ms_1m} ms"],
   ["128", "{recall_at_10_1m_ef128}", "{p95_ms_1m_ef128} ms"],
+]
+
+# --- injected from here down: one table per chapter, in reading order ---
+
+[[table]]
+name = "ch02-found-rate"
+# ch02 — 3 row(s), every numeral resolved from the benchmark at build time.
+milestone = "M1"
+header = ["", "measured"]
+align = ["---", "---"]
+rows = [
+  ["Questions whose answering file ripgrep lists at all", "{found_rate.rg}"],
+  ["Files ripgrep lists per question, on average", "{mean_files_listed.rg}"],
+  ["Rank of the answering file in ripgrep's own listing (hit@5)", "{hit_at_5.rg}"],
+]
+[[table]]
+name = "ch07-m1-vs-m2"
+# ch07 — 6 row(s), every numeral resolved from the benchmark at build time.
+milestone = "M2"
+compare = "M1"
+header = ["Metric", "M1 (paragraph windows)", "M2 (AST)", "Δ"]
+align = ["---", "---:", "---:", "---:"]
+rows = [
+  ["hit@5", "{M1:hit_at_5.bm25}", "{hit_at_5.bm25}", "{delta:hit_at_5.bm25}"],
+  ["MRR", "{M1:mrr.bm25}", "{mrr.bm25}", "{delta:mrr.bm25}"],
+  ["chunks in the index", "{M1:chunks}", "{chunks}", "{delta:chunks}"],
+  ["query latency p95", "{M1:p95_ms} ms", "{p95_ms} ms", "slightly faster"],
+  ["parse coverage", "—", "{coverage.files}", "(see §7.3)"],
+  ["boundary integrity", "not checked", "{boundary_ok}", "new gate"],
+]
+[[table]]
+name = "ch08-four-signals"
+# ch08 — 2 row(s), every numeral resolved from the benchmark at build time.
+milestone = "M3"
+header = ["signal", "hit@5", "MRR"]
+align = ["---", "---:", "---:"]
+rows = [
+  ["BM25 (M2)", "{hit_at_5.bm25}", "{mrr.bm25}"],
+  ["dense, cosine over chunk embeddings", "{hit_at_5.dense}", "{mrr.dense}"],
+]
+[[table]]
+name = "ch09-fusion-gain"
+# ch09 — 3 row(s), every numeral resolved from the benchmark at build time.
+milestone = "M3"
+header = ["", "hit@5", "MRR"]
+align = ["---", "---:", "---:"]
+rows = [
+  ["BM25", "{hit_at_5.bm25}", "{mrr.bm25}"],
+  ["dense", "{hit_at_5.dense}", "{mrr.dense}"],
+  ["fused (α = {alpha.best})", "{hit_at_5.fused}", "{mrr.fused}"],
+]
+[[table]]
+name = "ch13-reuse-by-identity"
+# ch13 — 5 row(s), every numeral resolved from the benchmark at build time.
+milestone = "M4"
+header = ["", "chunk granularity", "file granularity (M1–M3)"]
+align = ["---", "---:", "---:"]
+rows = [
+  ["chunks in the files edited", "{chunks_in_touched.chunk}", "{chunks_in_touched.chunk}"],
+  ["chunks actually embedded", "**{chunks_embedded.chunk}**", "{chunks_embedded.file}"],
+  ["re-embedding ratio", "**{reembed_ratio.chunk}**", "{reembed_ratio.file}"],
+  ["mean time per edit", "{mean_ms.chunk} ms", "{mean_ms.file} ms"],
+  ["p95 time per edit", "{p95_ms.chunk} ms", "—"],
+]
+[[table]]
+name = "ch15-rerank"
+# ch15 — 2 row(s), every numeral resolved from the benchmark at build time.
+milestone = "M5"
+header = ["", "hit@5", "MRR"]
+align = ["---", "---:", "---:"]
+rows = [
+  ["fusion", "{hit_at_5.fused}", "{mrr.fused}"],
+  ["**+ structural, six features**", "**{hit_at_5.structural}**", "**{mrr.structural}**"],
+]
+[[table]]
+name = "ch15-lambda-sweep"
+# ch15 — 5 row(s), every numeral resolved from the benchmark at build time.
+milestone = "M5"
+header = ["λ", "tune hit@5", "tune MRR"]
+align = ["---:", "---:", "---:"]
+rows = [
+  ["`0.0` (fusion)", "{tune_hit_at_5.0_0}", "{tune_mrr.0_0}"],
+  ["`0.5`", "{tune_hit_at_5.0_5}", "{tune_mrr.0_5}"],
+  ["`1.0`", "{tune_hit_at_5.1_0}", "{tune_mrr.1_0}"],
+  ["**`2.0` (chosen)**", "{tune_hit_at_5.2_0}", "{tune_mrr.2_0}"],
+  ["`3.0`", "{tune_hit_at_5.3_0}", "{tune_mrr.3_0}"],
+]
+[[table]]
+name = "ch16-conditions"
+# ch16 — 3 row(s), every numeral resolved from the benchmark at build time.
+milestone = "M5"
+header = ["condition", "hit@5", "MRR", "p95"]
+align = ["---", "---:", "---:", "---:"]
+rows = [
+  ["fusion", "{hit_at_5.fused}", "{mrr.fused}", "{p95_ms.fused} ms"],
+  ["+ structural (floor)", "{hit_at_5.structural}", "{mrr.structural}", "{p95_ms.structural} ms"],
+  ["+ cross-encoder", "{hit_at_5.ce}", "{mrr.ce}", "{p95_ms.ce} ms"],
+]
+[[table]]
+name = "ch18-mcp-vs-cli"
+# ch18 — 2 row(s), every numeral resolved from the benchmark at build time.
+milestone = "M6"
+header = ["", "p50", "p95"]
+align = ["---", "---:", "---:"]
+rows = [
+  ["resident MCP server, {queries} queries over pipes", "{mcp_p50_ms} ms", "{mcp_p95_ms} ms"],
+  ["one-shot CLI invocation per query", "{cli_p50_ms} ms", "{cli_p95_ms} ms"],
+]
+[[table]]
+name = "ch20-go-signals"
+# ch20 — 2 row(s), every numeral resolved from the benchmark at build time.
+milestone = "M7"
+header = ["", "hit@1", "hit@5", "MRR"]
+align = ["---", "---:", "---:", "---:"]
+rows = [
+  ["BM25 on {go_rows} Go queries", "{hit_at_1.go_bm25}", "{hit_at_5.go_bm25}", "{mrr.go_bm25}"],
+  ["fused + structural", "—", "{hit_at_5.go_fused}", "{mrr.go_fused}"],
+]
+[[table]]
+name = "ch21-repo-scope"
+# ch21 — 3 row(s), every numeral resolved from the benchmark at build time.
+milestone = "M7"
+header = ["scoring the Python golden set", "hit@5"]
+align = ["---", "---:"]
+rows = [
+  ["single-repo index (M5 baseline)", "{M5:hit_at_5.structural}"],
+  ["two repos, filtered with `--repo requests`", "{hit_at_5.requests_multirepo}"],
+  ["two repos, no filter", "{hit_at_5.requests_unfiltered}"],
+]
+[[table]]
+name = "ch25-two-clocks"
+# ch25 — 2 row(s), every numeral resolved from the benchmark at build time.
+milestone = "M8"
+header = ["clock", "`psf/requests`", "projected, large repository"]
+align = ["---", "---", "---"]
+rows = [
+  ["**searchable** (lexical index, chunk boundaries, FTS)", "{index_lexical_ms} ms", "seconds"],
+  ["**dense-ready** (every chunk has a vector)", "{embed_s} s", "{M7:embed_time_10k_files_min} minutes"],
+]
+
+[[table]]
+name = "ch15-floor"
+# ch15 — the floor's effect, in two rows: without it the top result can be an empty-context match.
+milestone = "M5"
+header = ["", "hit@5", "MRR"]
+align = ["---", "---:", "---:"]
+rows = [
+  ["+ structural, no floor", "{hit_at_5.structural_nofloor}", "{mrr.structural_nofloor}"],
+  ["**+ structural, floor**", "**{hit_at_5.structural}**", "**{mrr.structural}**"],
 ]
