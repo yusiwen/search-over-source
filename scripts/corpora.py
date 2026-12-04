@@ -165,9 +165,10 @@ def render(root: Path, payloads: dict[str, dict[str, Any]]) -> str:
     if remainder:
         first = rows[0]
         out.append(
-            f"† The benchmark records the combined file count only. The figure for `{remainder[0]['title']}` is "
-            f"**arithmetic**: the combined {both['files'] if both else 'total'} files minus the "
-            f"{first['files_count']} files of `{first['title']}` — not a field the run reports separately."
+            f"† The benchmark's numeric corpus field covers the two repositories together, so the figure for "
+            f"`{remainder[0]['title']}` is **arithmetic**: the combined {both['files'] if both else 'total'} files "
+            f"minus the {first['files_count']} files of `{first['title']}`. The run that added the second language "
+            f"records the same coverage for it in an SLO row, arrived at directly rather than by subtraction."
         )
         out.append("")
     out += [

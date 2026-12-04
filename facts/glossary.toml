@@ -129,7 +129,7 @@ definition = "A local reranker over named features with one measured weight, app
 [[term]]
 term = "cross-encoder"
 chapter = "ch16"
-definition = "A model that reads the query and the candidate together, measured here and rejected because it was trained on prose passages rather than code."
+definition = "A model that reads the query and the candidate together, rejected after measurement because it was trained on prose passages rather than code."
 
 [[term]]
 term = "MCP"
@@ -150,7 +150,7 @@ definition = "An index that answers lexical queries first and fills in dense vec
 term = "index schema version"
 chapter = "ch21"
 match = "schema"
-definition = "The integer recorded with a benchmark naming the on-disk layout that produced it, including the multi-repository schema this chapter introduces."
+definition = "The integer recorded with a benchmark naming the on-disk layout that produced it, including the multi-repository schema."
 
 [[term]]
 term = "boundary integrity"
@@ -181,7 +181,7 @@ definition = "An approximate nearest-neighbour index that walks a small neighbou
 [[term]]
 term = "HNSW"
 chapter = "ch26"
-definition = "The graph index used here, whose query cost is logarithmic in the number of vectors at the price of sometimes missing true neighbours."
+definition = "The graph index used in this book, whose query cost is logarithmic in the number of vectors at the price of sometimes missing true neighbours."
 
 [[term]]
 term = "ef"
