@@ -1,0 +1,201 @@
+# The book's vocabulary, defined where the book defines it.
+#
+# `appx/glossary.md` is generated from this file by `scripts/glossary.py`. The rule is the same one the references
+# page follows: a definition may only restate what a chapter already says, and an entry that names a chapter the book
+# does not have fails `scripts/glossary.py --check` (run by the gate). `match` is the literal the checker looks for in
+# the named chapter when it differs from the displayed term — it is how "index schema version" is held to the chapter
+# that only ever writes "schema".
+#
+# No definition introduces a number or a claim that is not already in the chapter it points at.
+
+[[term]]
+term = "chunk"
+chapter = "ch02"
+definition = "The addressable unit a query returns: a line span of one file with a path, rather than the whole file."
+
+[[term]]
+term = "span"
+chapter = "ch02"
+definition = "The start and end line a chunk covers, which is also the unit a citation points at."
+
+[[term]]
+term = "BM25"
+chapter = "ch02"
+definition = "The lexical ranking function FTS5 ships: count how often the query's words appear, weight by rarity, normalise by length."
+
+[[term]]
+term = "FTS5"
+chapter = "ch02"
+definition = "SQLite's full-text search extension, used to hold the lexical index and to supply its ranking function."
+
+[[term]]
+term = "lexical signal"
+chapter = "ch04"
+match = "lexical"
+definition = "Exact-term evidence from BM25 and FTS5 over identifiers, strings and error text; strong on names you know, blind to paraphrase."
+
+[[term]]
+term = "structural signal"
+chapter = "ch04"
+match = "structural"
+definition = "Evidence taken from parser output: symbol names, kinds, call and import edges, and nesting."
+
+[[term]]
+term = "semantic signal"
+chapter = "ch04"
+match = "semantic"
+definition = "Embeddings over natural-language descriptions of code, strong on conceptual questions and cross-language recall, blind to exact identifiers and freshness."
+
+[[term]]
+term = "agentic signal"
+chapter = "ch04"
+match = "agentic"
+definition = "The model itself issuing more searches, reading files and following references, for multi-hop questions."
+
+[[term]]
+term = "symbol"
+chapter = "ch05"
+definition = "A definition-level identity such as `Session.send` that a chunk can be matched, cited and deduplicated by."
+
+[[term]]
+term = "golden set"
+chapter = "ch02"
+definition = "The fixed set of questions, written the way people speak, that every milestone is scored against, each with the file and line span of its answer recorded."
+
+[[term]]
+term = "hit@k"
+chapter = "ch03"
+definition = "The fraction of a golden set's questions whose answering span appears anywhere in the top k results."
+
+[[term]]
+term = "MRR"
+chapter = "ch03"
+definition = "Mean reciprocal rank: how far down the list the answer sits, averaged across questions, which is the number a tool acting on the first result cares about."
+
+[[term]]
+term = "p95"
+chapter = "ch02"
+definition = "The 95th percentile of per-query latency, the number a gate compares against its bar."
+
+[[term]]
+term = "dense signal"
+chapter = "ch08"
+definition = "Retrieval by embedding similarity rather than term overlap, strong on conceptual questions and blind to exact identifiers and freshness."
+
+[[term]]
+term = "fusion"
+chapter = "ch09"
+match = "fusion"
+definition = "The combination of the lexical and dense lists into one ranking with reciprocal rank fusion, which trades the top slot for coverage."
+
+[[term]]
+term = "reciprocal rank fusion"
+chapter = "ch09"
+definition = "A combiner that throws away score magnitudes and sums `w / (k + rank)` across signals, so agreement between lists outweighs a single first place."
+
+[[term]]
+term = "α"
+chapter = "ch10"
+definition = "The fusion weight on the dense signal, with `1 − α` on BM25, chosen on the tune split and reported once on the holdout."
+
+[[term]]
+term = "holdout"
+chapter = "ch10"
+definition = "The deterministic split that is never used to choose a parameter, scored once with the value the tune split chose."
+
+[[term]]
+term = "union ceiling"
+chapter = "ch10"
+match = "union"
+definition = "The limit on any combiner fed two signals' top-five lists: only questions that at least one list already retrieved can be answered."
+
+[[term]]
+term = "gate"
+chapter = "ch10"
+definition = "The acceptance assertion written before a milestone is measured; a failing gate has two honest endings, fix the code or fix the gate."
+
+[[term]]
+term = "two-stage retrieval"
+chapter = "ch14"
+match = "two-stage"
+definition = "Stage one recalls candidates with bm25 and dense fusion, stage two reranks that pool for precision, and stage one sets the ceiling."
+
+[[term]]
+term = "structural reranker"
+chapter = "ch15"
+match = "reranker"
+definition = "A local reranker over named features with one measured weight, applied to stage one's pool, with no model download and no per-candidate inference."
+
+[[term]]
+term = "cross-encoder"
+chapter = "ch16"
+definition = "A model that reads the query and the candidate together, measured here and rejected because it was trained on prose passages rather than code."
+
+[[term]]
+term = "MCP"
+chapter = "ch17"
+definition = "Model Context Protocol over stdio: JSON-RPC messages one per line, exposing tools an agent can call."
+
+[[term]]
+term = "resident process"
+chapter = "ch18"
+definition = "A long-running server that keeps the embedding model loaded, so a query stops paying the interpreter start and model load that a one-shot CLI pays every time."
+
+[[term]]
+term = "deferred index"
+chapter = "ch23"
+definition = "An index that answers lexical queries first and fills in dense vectors later in committed batches, with vectors identical to a direct build and only their arrival time changed."
+
+[[term]]
+term = "index schema version"
+chapter = "ch21"
+match = "schema"
+definition = "The integer recorded with a benchmark naming the on-disk layout that produced it, including the multi-repository schema this chapter introduces."
+
+[[term]]
+term = "boundary integrity"
+chapter = "ch06"
+definition = "The check that parsed chunks' line spans do not overlap and that every line not covered by a chunk is declared skipped, so a hole is unreachable text and an overlap is duplicated text."
+
+[[term]]
+term = "coverage"
+chapter = "ch06"
+definition = "A label the book uses with two different denominators: at M1, files chunked over files scanned; from M2, files that parsed cleanly over files whose language has a grammar (chapter 7)."
+
+[[term]]
+term = "chunk reuse"
+chapter = "ch12"
+definition = "Keeping an existing chunk and its embedding when its identity survives an edit, instead of re-embedding the file."
+
+[[term]]
+term = "chunk identity"
+chapter = "ch11"
+match = "identity"
+definition = "The key that decides whether a chunk may be reused: `(path, body hash, symbol)`, which survives a line shift and a duplicate body, and changes when the symbol is renamed so a stale embedding cannot be reused."
+
+[[term]]
+term = "ANN"
+chapter = "ch26"
+definition = "An approximate nearest-neighbour index that walks a small neighbourhood of a navigable graph instead of comparing the query with every vector."
+
+[[term]]
+term = "HNSW"
+chapter = "ch26"
+definition = "The graph index used here, whose query cost is logarithmic in the number of vectors at the price of sometimes missing true neighbours."
+
+[[term]]
+term = "ef"
+chapter = "ch27"
+match = "`ef`"
+definition = "The HNSW search-time breadth at which the gate reports recall; doubling it buys the last fraction of a percent of recall for a fraction of a millisecond."
+
+[[term]]
+term = "recall@k"
+chapter = "ch27"
+match = "recall"
+definition = "The share of the exact sweep's top-k neighbours that the approximate index also returns, measured on the same query in the same process."
+
+[[term]]
+term = "doctor"
+chapter = "ch24"
+definition = "A command that reports this machine, this index and this moment, and refuses to quote a benchmark taken somewhere else."

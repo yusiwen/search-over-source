@@ -29,10 +29,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
+import corpora  # noqa: E402
 import facts  # noqa: E402
 import figures  # noqa: E402
 import figures_index  # noqa: E402
+import glossary  # noqa: E402
 import inject_output  # noqa: E402
+import pins  # noqa: E402
 import references  # noqa: E402
 
 #: The reader-facing arc. One part per milestone, because that is what the book's evidence is organised around:
@@ -93,7 +96,10 @@ def summary(root: Path) -> str:
     lines.append("# Appendix")
     lines.append("")
     lines.append("- [Figures](appx/figures.md)")
+    lines.append("- [Glossary](appx/glossary.md)")
+    lines.append("- [Pinned versions](appx/pins.md)")
     lines.append("- [References](appx/references.md)")
+    lines.append("- [Sample corpora](appx/corpora.md)")
     lines.append("")
     return "\n".join(lines).rstrip() + "\n"
 
@@ -154,6 +160,9 @@ def main(argv: list[str] | None = None) -> int:
     # first time someone inserts one in the middle of a chapter, and the drift is invisible until a reader sees it.
     _, indexed = figures_index.write(root, out)
     _, cited = references.write(root, out)
+    _, terms = glossary.write(root, out)
+    _, corpora_count = corpora.write(root, out, Path(args.benchmarks))
+    _, pin_count = pins.write(root, out)
 
     (out / "SUMMARY.md").write_text(summary(root), encoding="utf-8")
     parts = len(PARTS)
@@ -162,6 +171,9 @@ def main(argv: list[str] | None = None) -> int:
     if written:
         print(f"figures: {len(written)} generated ({', '.join(written)})")
     print(f"appendix: {indexed} figure(s) listed in appx/figures.md, {cited} reference(s) cited")
+    print(
+        f"appendix: {terms} glossary term(s), {corpora_count} corpus(es), {pin_count} chapter pin(s)"
+    )
     return 0
 
 

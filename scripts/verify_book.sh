@@ -48,6 +48,11 @@ python3 scripts/lint_numbers.py --root .
 python3 scripts/facts.py --check --benchmarks "$BENCHMARKS"
 # A citation is a pointer, so it has to point somewhere real — and a reference nothing points at is decoration.
 python3 scripts/references.py --check
+# Same rule for the generated appendices: a glossary entry must name a chapter that exists and a term that chapter
+# uses; a corpus recipe must name a benchmark commit that exists; a pin must be a well-formed GitHub sha.
+python3 scripts/glossary.py --check
+python3 scripts/corpora.py --check --benchmarks "$BENCHMARKS"
+python3 scripts/pins.py --check
 
 echo
 echo "== 2. stage and build (any WARN is a real defect) =="

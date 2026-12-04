@@ -56,7 +56,8 @@ paper the book stopped using.
 
 Every figure is also listed, with the claim it carries and the benchmark it was built from, in the generated
 appendix at `appx/figures.md` — produced by `scripts/figures_index.py` from the chapters themselves, so it cannot
-disagree with them about how many figures there are.
+disagree with them about how many figures there are. Three more appendices are generated and gated the same way:
+the glossary, the sample-corpus recipe, and the per-chapter pin table.
 
 Figures are inline SVG included from `figures/` (hand-authored) or generated into it from the benchmark files
 (`facts/figures.toml` + `scripts/figures.py`), so a picture cannot quote a number the evidence does not have.
